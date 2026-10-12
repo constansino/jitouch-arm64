@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AA0000012C12000100000001 /* JitouchLocalizations.h in Headers */ = {isa = PBXBuildFile; fileRef = AA0000032C12000100000001 /* JitouchLocalizations.h */; };
+		AA0000022C12000100000001 /* JitouchLocalizations.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0000042C12000100000001 /* JitouchLocalizations.m */; };
 		1B92A25910D70265005901E6 /* ApplicationButton.h in Headers */ = {isa = PBXBuildFile; fileRef = 1B92A25710D70265005901E6 /* ApplicationButton.h */; };
 		1B92A25A10D70265005901E6 /* ApplicationButton.m in Sources */ = {isa = PBXBuildFile; fileRef = 1B92A25810D70265005901E6 /* ApplicationButton.m */; };
 		1BC3361710BFA540000DB964 /* Settings.h in Headers */ = {isa = PBXBuildFile; fileRef = 1BC3361510BFA540000DB964 /* Settings.h */; };
@@ -50,6 +52,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		AA0000032C12000100000001 /* JitouchLocalizations.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JitouchLocalizations.h; sourceTree = "<group>"; };
+		AA0000042C12000100000001 /* JitouchLocalizations.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JitouchLocalizations.m; sourceTree = "<group>"; };
 		1B92A25710D70265005901E6 /* ApplicationButton.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ApplicationButton.h; sourceTree = "<group>"; };
 		1B92A25810D70265005901E6 /* ApplicationButton.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ApplicationButton.m; sourceTree = "<group>"; };
 		1BC3361510BFA540000DB964 /* Settings.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Settings.h; sourceTree = "<group>"; };
@@ -137,6 +141,8 @@
 		08FB77AFFE84173DC02AAC07 /* Classes */ = {
 			isa = PBXGroup;
 			children = (
+				AA0000032C12000100000001 /* JitouchLocalizations.h */,
+				AA0000042C12000100000001 /* JitouchLocalizations.m */,
 				1BC3361510BFA540000DB964 /* Settings.h */,
 				1BC3361610BFA540000DB964 /* Settings.m */,
 				F506C03C013D9D7901CA16C8 /* JitouchPref.h */,
@@ -198,6 +204,7 @@
 			isa = PBXHeadersBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA0000012C12000100000001 /* JitouchLocalizations.h in Headers */,
 				8D202CEB0486D31800D8A456 /* JitouchPref.h in Headers */,
 				1BC3361710BFA540000DB964 /* Settings.h in Headers */,
 				1BC3361B10BFA549000DB964 /* TrackpadTab.h in Headers */,
@@ -283,6 +290,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA0000022C12000100000001 /* JitouchLocalizations.m in Sources */,
 				8D202CF10486D31800D8A456 /* JitouchPref.m in Sources */,
 				1BC3361810BFA540000DB964 /* Settings.m in Sources */,
 				1BC3361C10BFA549000DB964 /* TrackpadTab.m in Sources */,

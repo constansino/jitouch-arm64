@@ -133,8 +133,8 @@ static int moveResizeFlag, shouldExitMoveResize;
 // distance between two fingers to suppress left click in next/prev tab gesture
 static float twoFingersDistance = 100.0f;
 static BOOL trackpadHasTwoFingers;
-static NSDate *lastTwoFingerDate;
-static NSDate *lastThreeFingerDate;
+static double lastTwoFingerTime = 0.0;
+static double lastThreeFingerTime = 0.0;
 
 // suppress four-finger tap if pinky-to-index or index-to-pinky gestures were triggered
 static BOOL trackpadTab4Triggered = FALSE;
@@ -654,10 +654,12 @@ static NSString* commandForGesture(NSString *gesture, int device) {
 
 static void dispatchCommand(NSString *gesture, int device) {
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
-        NSDate *start = [NSDate date];
-        doCommand(gesture, device);
-        NSTimeInterval timeInterval = -[start timeIntervalSinceNow];
-        if (device >= 0 && device < sizeof(deviceTypeName) / sizeof(deviceTypeName[0]) && logLevel >= LOG_LEVEL_INFO) NSLog(@"Gesture \"%@\" for %@ took %f s", gesture, deviceTypeName[device], timeInterval);
+        @autoreleasepool {
+            CFAbsoluteTime start = CFAbsoluteTimeGetCurrent();
+            doCommand(gesture, device);
+            CFTimeInterval timeInterval = CFAbsoluteTimeGetCurrent() - start;
+            if (device >= 0 && device < sizeof(deviceTypeName) / sizeof(deviceTypeName[0]) && logLevel >= LOG_LEVEL_INFO) NSLog(@"Gesture \"%@\" for %@ took %f s", gesture, deviceTypeName[device], timeInterval);
+        }
     });
 }
 
@@ -1187,10 +1189,10 @@ static void gestureTrackpadFourFingerTap(const Finger *data, int nFingers, doubl
                 sttime = -1;
             }
         } else if (nFingers == 4) {
-            if (lenSqr(fing[0][0], fing[0][1], data[0].px, data[0].py) > 0.001 ||
-               lenSqr(fing[1][0], fing[1][1], data[1].px, data[1].py) > 0.001 ||
-               lenSqr(fing[2][0], fing[2][1], data[2].px, data[2].py) > 0.001 ||
-               lenSqr(fing[3][0], fing[3][1], data[3].px, data[3].py) > 0.001 ) {
+            if (lenSqr(fing[0][0], fing[0][1], data[0].px, data[0].py) > 0.0025 ||
+               lenSqr(fing[1][0], fing[1][1], data[1].px, data[1].py) > 0.0025 ||
+               lenSqr(fing[2][0], fing[2][1], data[2].px, data[2].py) > 0.0025 ||
+               lenSqr(fing[3][0], fing[3][1], data[3].px, data[3].py) > 0.0025 ) {
                 step = 2;
             }
         }
@@ -1576,9 +1578,9 @@ static void gestureTrackpadThreeFingerTap(const Finger *data, int nFingers, doub
             step = 0;
             sttime = -1;
         } else if (nFingers == 3) {
-            if (lenSqr(fing[0][0], fing[0][1], data[0].px, data[0].py) > 0.001 ||
-               lenSqr(fing[1][0], fing[1][1], data[1].px, data[1].py) > 0.001 ||
-               lenSqr(fing[2][0], fing[2][1], data[2].px, data[2].py) > 0.001) {
+            if (lenSqr(fing[0][0], fing[0][1], data[0].px, data[0].py) > 0.0025 ||
+               lenSqr(fing[1][0], fing[1][1], data[1].px, data[1].py) > 0.0025 ||
+               lenSqr(fing[2][0], fing[2][1], data[2].px, data[2].py) > 0.0025) {
                 step = 2;
             }
         }
@@ -1613,8 +1615,8 @@ static void gestureTrackpadOneFixOneTap(const Finger *data, int nFingers, double
                 lenSqr(data[0].px, data[0].py, data[1].px, data[1].py) < 0.15) {
                 if (sttime < 0)
                     sttime = timestamp;
-                if ((data[0].identifier == fixId || data[0].size > stvt / 10) &&
-                   (data[1].identifier == fixId || data[1].size > stvt / 10)) {
+                if ((data[0].identifier == fixId || data[0].size > stvt / 15.0) &&
+                   (data[1].identifier == fixId || data[1].size > stvt / 15.0)) {
                     step = 2;
                     avgx = (data[0].px + data[1].px) / 2;
                     avgy = (data[0].py + data[1].py) / 2;
@@ -1644,7 +1646,7 @@ static void gestureTrackpadOneFixOneTap(const Finger *data, int nFingers, double
             }
             step = 0;
         } else if (nFingers == 2) {
-            if (lenSqr(data[0].px, data[0].py, fing[0][0], fing[0][1]) > 0.001 || lenSqr(data[1].px, data[1].py, fing[1][0], fing[1][1]) > 0.001)
+            if (lenSqr(data[0].px, data[0].py, fing[0][0], fing[0][1]) > 0.0025 || lenSqr(data[1].px, data[1].py, fing[1][0], fing[1][1]) > 0.0025)
                 step = 0;
         } else {
             step = 0;
@@ -2028,24 +2030,23 @@ static int trackpadCallback(MTDeviceRef device, Finger *data, int nFingers, doub
         twoFingersDistance = lenSqrF(data, 0, 1);
     } else if (nFingers > 2) {
         twoFingersDistance = 100;
-        lastThreeFingerDate = [NSDate date];
-        lastTwoFingerDate = [NSDate dateWithTimeIntervalSinceNow:-10];
+        lastThreeFingerTime = timestamp;
+        lastTwoFingerTime = timestamp - 10.0;
     } else {
         twoFingersDistance = 100;
     }
-    if (twoFingersDistance < 0.3f && fabs([lastThreeFingerDate timeIntervalSinceNow]) > 0.05) {
+    if (twoFingersDistance < 0.3f && fabs(timestamp - lastThreeFingerTime) > 0.05) {
         trackpadHasTwoFingers = TRUE;
-        lastTwoFingerDate = [NSDate date];
+        lastTwoFingerTime = timestamp;
     } else {
         trackpadHasTwoFingers = FALSE;
     }
 
     static int thumbId = -1;
-    Finger *dataUnnormalized = (Finger *)malloc(sizeof(Finger) * nFingers);
+    Finger stackData[32];
+    Finger *dataUnnormalized = (nFingers <= 32) ? stackData : (Finger *)malloc(sizeof(Finger) * nFingers);
     for (int i = 0; i < nFingers; i++) {
         dataUnnormalized[i] = data[i];
-        dataUnnormalized[i].px /= 1;
-        dataUnnormalized[i].py /= 1;
     }
 
     if (nFingers == 0) {
@@ -2165,8 +2166,9 @@ static int trackpadCallback(MTDeviceRef device, Finger *data, int nFingers, doub
             gestureTrackpadTwoFixOneDoubleTap(data, nFingers, timestamp);
         }
     }
-
-    free(dataUnnormalized);
+    if (dataUnnormalized != stackData) {
+        free(dataUnnormalized);
+    }
     return 0;
 }
 
@@ -2695,8 +2697,8 @@ static int gestureMagicMouseOneFixOneTap(const Finger *data, int nFingers, doubl
             if (fabs(data[0].py-data[1].py) < 0.25) {
                 if (sttime < 0)
                     sttime = timestamp;
-                if ((data[0].identifier == fixId || data[0].size > stvt / 10 + 0.2) &&
-                   (data[1].identifier == fixId || data[1].size > stvt / 10 + 0.2)) {
+                if ((data[0].identifier == fixId || data[0].size > stvt / 14.0 + 0.08) &&
+                   (data[1].identifier == fixId || data[1].size > stvt / 14.0 + 0.08)) {
                     step = 2;
                     avgx = (data[0].px + data[1].px) / 2;
                     avgy = (data[0].py + data[1].py) / 2;
@@ -2950,7 +2952,7 @@ static void multitouchDeviceRemoved(void* refCon, io_iterator_t iterator) {
 
 static CGEventRef CGEventCallback(CGEventTapProxy proxy, CGEventType type, CGEventRef event, void *refcon) {
     if (type == kCGEventLeftMouseDown) {
-        double timeInterval = fabs([lastTwoFingerDate timeIntervalSinceNow]);
+        double timeInterval = fabs(CFAbsoluteTimeGetCurrent() - lastTwoFingerTime);
         bool suppress = trackpadHasTwoFingers || timeInterval < 0.05;
         if (suppress) {
             if (logLevel >= LOG_LEVEL_DEBUG)
@@ -3226,8 +3228,8 @@ CFMutableArrayRef deviceList;
 
         systemWideElement = AXUIElementCreateSystemWide();
 
-        lastTwoFingerDate = [NSDate date];
-        lastThreeFingerDate = [NSDate date];
+        lastTwoFingerTime = CFAbsoluteTimeGetCurrent();
+        lastThreeFingerTime = CFAbsoluteTimeGetCurrent();
 
         // Character Recognizer
         initNormPdf();
@@ -3307,46 +3309,125 @@ CFMutableArrayRef deviceList;
     return self;
 }
 
+static void resetAllGestureStates(void) {
+    simulating = 0;
+    simulatingByDevice = 0;
+    quickTabSwitching = 0;
+    middleClickFlag = 0;
+    magicMouseThreeFingerFlag = 0;
+    trackpadNFingers = 0;
+    trackpadClicked = 0;
+    autoScrollFlag = 0;
+    moveResizeFlag = 0;
+    shouldExitMoveResize = 0;
+    trackpadHasTwoFingers = FALSE;
+    trackpadTab4Triggered = FALSE;
+    fourFingerTapTriggered = FALSE;
+    trigger = 0;
+    disableHorizontalScroll = 0;
+    isTrackpadRecognizing = 0;
+    isMouseRecognizing = 0;
+    cancelRecognition = 0;
+}
+
+- (void)ensureEventTapActive {
+    if (eventTap == NULL || !CFMachPortIsValid(eventTap)) {
+        if (logLevel >= LOG_LEVEL_INFO) NSLog(@"Event tap invalid on wake/resume; recreating.");
+        if (eventTap != NULL) {
+            CFMachPortInvalidate(eventTap);
+            CFRelease(eventTap);
+            eventTap = NULL;
+        }
+        recreatingEventTap = FALSE;
+        eventTap = [self createEventTap];
+        if (eventTap == NULL) {
+            recreatingEventTap = TRUE;
+            eventTapTries = 0;
+            [NSTimer scheduledTimerWithTimeInterval:1.0 target:self selector:@selector(createEventTapTimer:) userInfo:nil repeats:NO];
+        }
+    } else if (!CGEventTapIsEnabled(eventTap)) {
+        if (logLevel >= LOG_LEVEL_INFO) NSLog(@"Event tap was disabled; re-enabling.");
+        CGEventTapEnable(eventTap, true);
+    }
+}
+
+- (void)systemWillSleep {
+    if (logLevel >= LOG_LEVEL_INFO) NSLog(@"Jitouch: systemWillSleep");
+    resetAllGestureStates();
+}
+
+- (void)scheduledDeviceReload:(NSTimer *)timer {
+    [self reload];
+    [self ensureEventTapActive];
+}
+
+- (void)systemDidWake {
+    if (logLevel >= LOG_LEVEL_INFO) NSLog(@"Jitouch: systemDidWake - initiating resilient multi-stage recovery.");
+    resetAllGestureStates();
+
+    // 1. Refresh Accessibility API connection
+    if (systemWideElement) {
+        CFRelease(systemWideElement);
+        systemWideElement = NULL;
+    }
+    systemWideElement = AXUIElementCreateSystemWide();
+
+    // 2. Ensure CGEventTap is valid and active immediately
+    [self ensureEventTapActive];
+
+    // 3. Staggered reload for Multitouch devices:
+    // Stage 1: Quick recovery for built-in devices (0.2s)
+    [NSTimer scheduledTimerWithTimeInterval:0.2 target:self selector:@selector(scheduledDeviceReload:) userInfo:nil repeats:NO];
+    // Stage 2: Secondary recovery for Bluetooth reconnections (1.0s)
+    [NSTimer scheduledTimerWithTimeInterval:1.0 target:self selector:@selector(scheduledDeviceReload:) userInfo:nil repeats:NO];
+    // Stage 3: Final confirmation for slow-reconnecting external peripherals (2.5s)
+    [NSTimer scheduledTimerWithTimeInterval:2.5 target:self selector:@selector(scheduledDeviceReload:) userInfo:nil repeats:NO];
+}
+
 - (void)reload {
     if (logLevel >= LOG_LEVEL_INFO) NSLog(@"Reloading gestures.");
-    for (CFIndex i = 0; i < CFArrayGetCount(deviceList); i++) {
-        MTDeviceRef device = (MTDeviceRef)CFArrayGetValueAtIndex(deviceList, i);
-        int familyID;
-        MTDeviceGetFamilyID(device, &familyID);
-        uint64_t deviceID = 0;
-        MTDeviceGetDeviceID(device, &deviceID);
-        if (logLevel >= LOG_LEVEL_INFO) NSLog(@"Stop device %li %"PRIu64" family %d (%s)", (long)i, deviceID, familyID, (MTDeviceIsRunning(device)) ? "running" : "not running");
-        if (familyID >= MINFAMILYID) {
-            MTUnregisterContactFrameCallback(device, trackpadCallback);
-            MTUnregisterContactFrameCallback(device, magicMouseCallback);
-            MTDeviceStop(device);
+    if (deviceList != NULL) {
+        for (CFIndex i = 0; i < CFArrayGetCount(deviceList); i++) {
+            MTDeviceRef device = (MTDeviceRef)CFArrayGetValueAtIndex(deviceList, i);
+            if (!device) continue;
+            int familyID = 0;
+            MTDeviceGetFamilyID(device, &familyID);
+            uint64_t deviceID = 0;
+            MTDeviceGetDeviceID(device, &deviceID);
+            if (familyID >= MINFAMILYID) {
+                MTUnregisterContactFrameCallback(device, trackpadCallback);
+                MTUnregisterContactFrameCallback(device, magicMouseCallback);
+                MTDeviceStop(device);
+            }
         }
-        if (logLevel >= LOG_LEVEL_INFO) NSLog(@"Device %li %"PRIu64" family %d is %s", (long)i, deviceID, familyID, (MTDeviceIsRunning(device)) ? "running" : "not running");
+        CFRelease(deviceList);
+        deviceList = NULL;
     }
-    CFRelease(deviceList);
-    sleep(1);
+
     deviceList = MTDeviceCreateList();
+    if (deviceList == NULL) {
+        if (logLevel >= LOG_LEVEL_INFO) NSLog(@"MTDeviceCreateList returned NULL.");
+        return;
+    }
+
     for (CFIndex i = 0; i < CFArrayGetCount(deviceList); i++) {
         MTDeviceRef device = (MTDeviceRef)CFArrayGetValueAtIndex(deviceList, i);
-        int familyID;
+        if (!device) continue;
+        int familyID = 0;
         MTDeviceGetFamilyID(device, &familyID);
         uint64_t deviceID = 0;
         MTDeviceGetDeviceID(device, &deviceID);
         if (logLevel >= LOG_LEVEL_INFO) NSLog(@"Start device %li %"PRIu64", family %d (%s)", (long)i, deviceID, familyID, (MTDeviceIsRunning(device)) ? "running" : "not running");
-        if (familyIsBuiltinTrackpad(familyID)) {
+        if (familyIsBuiltinTrackpad(familyID) || familyIsMagicTrackpad(familyID)) {
             MTRegisterContactFrameCallback(device, trackpadCallback);
             MTDeviceStart(device, 0);
         } else if (familyIsMagicMouse(familyID)) {
             MTRegisterContactFrameCallback(device, magicMouseCallback);
             MTDeviceStart(device, 0);
-        } else if (familyIsMagicTrackpad(familyID)) {
-            MTRegisterContactFrameCallback(device, trackpadCallback);
-            MTDeviceStart(device, 0);
         } else if (familyID >= MINFAMILYID) { // Unknown ID. Assume it's a trackpad.
             MTRegisterContactFrameCallback(device, trackpadCallback);
             MTDeviceStart(device, 0);
         }
-        if (logLevel >= LOG_LEVEL_INFO) NSLog(@"Device %li %"PRIu64" family %d is %s", (long)i, deviceID, familyID, (MTDeviceIsRunning(device)) ? "running" : "not running");
     }
 }
 
@@ -3832,7 +3913,7 @@ static void advanceStep(float deg) {
             highestScore = chars[i].score;
 
     }
-    if (highestScore < -5) {
+    if (highestScore < -12) {
         cancelRecognition = 1;
     }
 }
@@ -4054,8 +4135,8 @@ static void trackpadRecognizerOne(const Finger *data, int nFingers, double times
                !CGEventSourceButtonState(kCGEventSourceStateHIDSystemState, kCGMouseButtonLeft)) {
                 if (sttime < 0)
                     sttime = timestamp;
-                if ((data[0].identifier == fixId || data[0].size > stvt / 10) &&
-                   (data[1].identifier == fixId || data[1].size > stvt / 10)) {
+                if ((data[0].identifier == fixId || data[0].size > stvt / 15.0) &&
+                   (data[1].identifier == fixId || data[1].size > stvt / 15.0)) {
                     step = 2;
 
                     fing[0][0] = data[0].px;
@@ -4105,7 +4186,7 @@ static void trackpadRecognizerOne(const Finger *data, int nFingers, double times
                 }
             }
         } else if (nFingers == 2) {
-            if (lenSqr(data[0].px, data[0].py, fing[0][0], fing[0][1]) > 0.001 || lenSqr(data[1].px, data[1].py, fing[1][0], fing[1][1]) > 0.001)
+            if (lenSqr(data[0].px, data[0].py, fing[0][0], fing[0][1]) > 0.0025 || lenSqr(data[1].px, data[1].py, fing[1][0], fing[1][1]) > 0.0025)
                 step = 0;
         } else {
             step = 0;
@@ -4269,7 +4350,7 @@ static void trackpadRecognizerTwo(const Finger *data, int nFingers, double times
                 @autoreleasepool {
                     if (distCounter >= 0) {
                         distCounter++;
-                        if (distCounter >= 5) {
+                        if (distCounter >= 10) {
                             if (lenSqr(fing[0][0], fing[0][1], data[0].px, data[0].py) > 0.003 && lenSqr(fing[1][0], fing[1][1], data[1].px, data[1].py) > 0.003
                                && fabs(lenSqr(fing[0][0], fing[0][1], fing[1][0], fing[1][1])-lenSqr(data[0].px, data[0].py, data[1].px, data[1].py)) < 0.13) {
                                 dispatch_async(dispatch_get_main_queue(), ^{

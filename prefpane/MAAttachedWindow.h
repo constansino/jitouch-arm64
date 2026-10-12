@@ -121,6 +121,9 @@ typedef enum _MAWindowPosition {
 - (MAAttachedWindow *)initWithView:(NSView *)view
                    attachedToPoint:(NSPoint)point;
 
++ (NSColor *)defaultWindowBackgroundColor;
++ (NSColor *)defaultWindowBorderColor;
+
 // Accessor methods
 - (void)setPoint:(NSPoint)point side:(MAWindowPosition)side;
 - (NSColor *)borderColor;

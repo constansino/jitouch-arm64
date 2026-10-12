@@ -13,6 +13,7 @@
 #import <Carbon/Carbon.h>
 #import <CoreFoundation/CFPreferences.h>
 #import "SystemPreferences.h"
+#import "JitouchLocalizations.h"
 
 CursorWindow *cursorWindow;
 CGKeyCode keyMap[128]; // for dvorak support
@@ -106,21 +107,20 @@ CGKeyCode keyMap[128]; // for dvorak support
     theMenu = [[[NSMenu alloc] initWithTitle:@"Contextual Menu"] autorelease];
 
     if (enAll)
-        [theMenu insertItemWithTitle:@"Turn Jitouch Off" action:@selector(switchChange:) keyEquivalent:@"" atIndex:0];
+        [theMenu insertItemWithTitle:[JitouchLocalizations localizedString:@"Turn Jitouch Off"] action:@selector(switchChange:) keyEquivalent:@"" atIndex:0];
     else
-        [theMenu insertItemWithTitle:@"Turn Jitouch On" action:@selector(switchChange:) keyEquivalent:@"" atIndex:0];
+        [theMenu insertItemWithTitle:[JitouchLocalizations localizedString:@"Turn Jitouch On"] action:@selector(switchChange:) keyEquivalent:@"" atIndex:0];
 
     //[theMenu insertItem:[NSMenuItem separatorItem] atIndex:1];
-    [theMenu insertItemWithTitle:@"Open Preferences..." action:@selector(preferences:) keyEquivalent:@"" atIndex:1];
+    [theMenu insertItemWithTitle:[JitouchLocalizations localizedString:@"Open Preferences..."] action:@selector(preferences:) keyEquivalent:@"" atIndex:1];
     [theMenu insertItem:[NSMenuItem separatorItem] atIndex:2];
-    [theMenu insertItemWithTitle:@"Quit Jitouch" action:@selector(quit:) keyEquivalent:@"" atIndex:3];
+    [theMenu insertItemWithTitle:[JitouchLocalizations localizedString:@"Quit Jitouch"] action:@selector(quit:) keyEquivalent:@"" atIndex:3];
 
     NSStatusBar *bar = [NSStatusBar systemStatusBar];
-    theItem = [bar statusItemWithLength:NSVariableStatusItemLength];
+    theItem = [bar statusItemWithLength:NSSquareStatusItemLength];
     [theItem retain];
-    [self updateIconImage];
-    [theItem setHighlightMode:YES];
     [theItem setMenu:theMenu];
+    [self updateIconImage];
 }
 
 - (void)hideIcon {
@@ -130,14 +130,15 @@ CGKeyCode keyMap[128]; // for dvorak support
 }
 
 - (void)updateIconImage {
-    if (enAll) {
-        NSImage *img = [NSImage imageNamed:@"logosmall"];
-        [img setTemplate:YES];
-        [theItem setImage:img];
+    NSImage *img = [NSImage imageNamed:enAll ? @"logosmall" : @"logosmalloff"];
+    [img setTemplate:YES];
+    if ([theItem respondsToSelector:@selector(button)] && theItem.button) {
+        theItem.button.image = img;
     } else {
-        NSImage *img = [NSImage imageNamed:@"logosmalloff"];
-        [img setTemplate:YES];
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
         [theItem setImage:img];
+#pragma clang diagnostic pop
     }
 }
 
@@ -182,11 +183,17 @@ CGKeyCode keyMap[128]; // for dvorak support
     } else if (theItem != nil && [[settings objectForKey:@"ShowIcon"] intValue] == 0){
         [self hideIcon];
     }
-    if (theItem) {
+    if (theItem && theMenu) {
         if (enAll) {
-            [[theMenu itemAtIndex:0] setTitle:@"Turn Jitouch Off"];
+            [[theMenu itemAtIndex:0] setTitle:[JitouchLocalizations localizedString:@"Turn Jitouch Off"]];
         } else {
-            [[theMenu itemAtIndex:0] setTitle:@"Turn Jitouch On"];
+            [[theMenu itemAtIndex:0] setTitle:[JitouchLocalizations localizedString:@"Turn Jitouch On"]];
+        }
+        if ([theMenu numberOfItems] > 1) {
+            [[theMenu itemAtIndex:1] setTitle:[JitouchLocalizations localizedString:@"Open Preferences..."]];
+        }
+        if ([theMenu numberOfItems] > 3) {
+            [[theMenu itemAtIndex:3] setTitle:[JitouchLocalizations localizedString:@"Quit Jitouch"]];
         }
         [self updateIconImage];
     }
@@ -285,14 +292,17 @@ void languageChanged(CFNotificationCenterRef center, void *observer, CFStringRef
                                                             name: @"My Notification"
                                                           object: @"com.jitouch.Jitouch.PrefpaneTarget"];
 
-    [[[NSWorkspace sharedWorkspace] notificationCenter] addObserver:self selector:@selector(wokeUp:) name:NSWorkspaceDidWakeNotification object: NULL];
+    NSNotificationCenter *wsCenter = [[NSWorkspace sharedWorkspace] notificationCenter];
+    [wsCenter addObserver:self selector:@selector(systemWillSleep:) name:NSWorkspaceWillSleepNotification object:nil];
+    [wsCenter addObserver:self selector:@selector(systemDidWake:) name:NSWorkspaceDidWakeNotification object:nil];
+    [wsCenter addObserver:self selector:@selector(screensDidSleep:) name:NSWorkspaceScreensDidSleepNotification object:nil];
+    [wsCenter addObserver:self selector:@selector(screensDidWake:) name:NSWorkspaceScreensDidWakeNotification object:nil];
+    [wsCenter addObserver:self selector:@selector(sessionDidBecomeActive:) name:NSWorkspaceSessionDidBecomeActiveNotification object:nil];
 
     // If launched manually (e.g. user clicked Jitouch.app) rather than silently via LaunchAgent (--background)
     if (![[[NSProcessInfo processInfo] arguments] containsObject:@"--background"]) {
         [self preferences:nil];
     }
-
-    //CFNotificationCenterAddObserver(CFNotificationCenterGetDistributedCenter(), self, languageChanged, kTISNotifySelectedKeyboardInputSourceChanged, NULL, CFNotificationSuspensionBehaviorDeliverImmediately);
 }
 
 - (BOOL)applicationShouldHandleReopen:(NSApplication *)sender hasVisibleWindows:(BOOL)flag {
@@ -300,13 +310,37 @@ void languageChanged(CFNotificationCenterRef center, void *observer, CFStringRef
     return YES;
 }
 
+- (void)systemWillSleep:(NSNotification *)aNotification {
+    NSLog(@"System will sleep. Putting Jitouch gestures to sleep cleanly.");
+    [gesture systemWillSleep];
+}
+
+- (void)systemDidWake:(NSNotification *)aNotification {
+    NSLog(@"System did wake. Resuming Jitouch gesture engine with resilient multi-stage recovery.");
+    [gesture systemDidWake];
+}
+
+- (void)screensDidSleep:(NSNotification *)aNotification {
+    NSLog(@"Screens did sleep. Putting Jitouch gestures to sleep cleanly.");
+    [gesture systemWillSleep];
+}
+
+- (void)screensDidWake:(NSNotification *)aNotification {
+    NSLog(@"Screens did wake. Verifying event tap and input devices.");
+    [gesture systemDidWake];
+}
+
+- (void)sessionDidBecomeActive:(NSNotification *)aNotification {
+    NSLog(@"User session became active (unlocked). Ensuring Jitouch engine active.");
+    [gesture systemDidWake];
+}
+
 - (void)wokeUp:(NSNotification *)aNotification {
-    NSLog(@"Woke up.");
-    [self reload];
+    [self systemDidWake:aNotification];
 }
 
 - (void)reload {
-    [gesture reload];
+    [gesture systemDidWake];
 }
 
 #pragma mark -

@@ -39,12 +39,21 @@ static inline float mylen(float dx, float dy) {
     float h = self.frame.size.height;
     float x, y;
 
+    BOOL isDark = NO;
+    if (@available(macOS 10.14, *)) {
+        isDark = [[self effectiveAppearance].name containsString:@"Dark"];
+    }
+
     if (hg.type) {
         CGContextSetLineJoin(myContext, kCGLineJoinRound);
         CGContextSetLineCap(myContext, kCGLineCapRound);
 
-        CGContextSetLineWidth(myContext, 7.0);
-        CGContextSetRGBStrokeColor(myContext, 0.7, 0, 0, 0.6);
+        CGContextSetLineWidth(myContext, 6.0);
+        if (isDark) {
+            CGContextSetRGBStrokeColor(myContext, 0.35, 0.65, 1.0, 0.85);
+        } else {
+            CGContextSetRGBStrokeColor(myContext, 0.10, 0.48, 0.95, 0.80);
+        }
 
         CGContextMoveToPoint(myContext, hg.fg[0].x[0]*w, hg.fg[0].y[0]*h);
         for (int i = 0; i < hg.n; i++) {
@@ -56,7 +65,6 @@ static inline float mylen(float dx, float dy) {
                                      hg.fg[i].x[1]*w,
                                      hg.fg[i].y[1]*h);
         }
-        CGContextSetRGBStrokeColor(myContext, 0, 0, 0, 0.5);
         CGContextStrokePath(myContext);
     }
 
@@ -115,16 +123,24 @@ static inline float mylen(float dx, float dy) {
             if (hg.type) y -= min / 2;
 
             if (hg.fg[i].pressed) {
-                CGContextSetRGBFillColor(myContext, 0.6, 0, 0, 0.6);
-                CGContextFillEllipseInRect(myContext, CGRectMake(x-4, y-4, min+8, min+8));
+                if (isDark) {
+                    CGContextSetRGBFillColor(myContext, 0.35, 0.65, 1.0, 0.35);
+                } else {
+                    CGContextSetRGBFillColor(myContext, 0.08, 0.48, 0.95, 0.30);
+                }
+                CGContextFillEllipseInRect(myContext, CGRectMake(x-5, y-5, min+10, min+10));
 
                 CGContextSetBlendMode(myContext, kCGBlendModeSourceIn);
-                CGContextSetRGBFillColor(myContext, 1.0, 1.0, 1.0, 0.8);
+                CGContextSetRGBFillColor(myContext, 1.0, 1.0, 1.0, 0.85);
                 CGContextFillEllipseInRect(myContext, CGRectMake(x-2, y-2, min+4, min+4));
                 CGContextSetBlendMode(myContext, kCGBlendModeNormal);
             }
-            CGContextSetRGBFillColor(myContext, 0.6, 0, 0, 0.6);
-            CGContextSetLineWidth(myContext, 2.0);
+
+            if (isDark) {
+                CGContextSetRGBFillColor(myContext, 0.30, 0.65, 1.0, 0.90);
+            } else {
+                CGContextSetRGBFillColor(myContext, 0.08, 0.48, 0.95, 0.85);
+            }
             if (hg.fg[i].type == 0) {
                 CGContextFillEllipseInRect(myContext, CGRectMake(x, y, min, min));
             } else {
@@ -1176,19 +1192,34 @@ static void setFGx(FingerGesture *out, float x1, float y1, float x2, float y2, f
     }
 }
 
-- (void) handleTimer: (NSTimer *) timer {
+- (void) handleTimer: (NSTimer *) aTimer {
+    if (![self window] || ![[self window] isVisible]) {
+        return;
+    }
     [self setNeedsDisplay:YES];
 }
 
 - (void)startTimer {
+    [self stopTimer];
     timer = [NSTimer scheduledTimerWithTimeInterval:0.0175 target:self selector:@selector(handleTimer:) userInfo:nil repeats:YES];
 }
 
 - (void)stopTimer {
-    [timer invalidate];
+    if (timer) {
+        [timer invalidate];
+        timer = nil;
+    }
+}
+
+- (void)viewWillMoveToWindow:(NSWindow *)newWindow {
+    [super viewWillMoveToWindow:newWindow];
+    if (!newWindow) {
+        [self stopTimer];
+    }
 }
 
 - (void)dealloc {
+    [self stopTimer];
     [ges release];
     [super dealloc];
 }

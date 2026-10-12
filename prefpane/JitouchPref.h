@@ -22,9 +22,13 @@
     IBOutlet NSPopUpButton *loggingMode;
 
     KeyTextView *keyTextView;
+    NSPopUpButton *languagePopUp;
+    NSTextField *languageLabel;
 }
 
 - (IBAction)change:(id)sender;
-- (void) mainViewDidLoad;
+- (IBAction)changeLanguage:(id)sender;
+- (void)updateLocalization;
+- (void)mainViewDidLoad;
 
 @end

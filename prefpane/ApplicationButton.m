@@ -8,6 +8,7 @@
 
 #import "ApplicationButton.h"
 #import "Settings.h"
+#import "JitouchLocalizations.h"
 
 @implementation ApplicationButton
 
@@ -52,11 +53,33 @@
     }
 }
 
+- (void)selectItemWithTitle:(NSString *)title {
+    if ([title isEqualToString:@"All Applications"] || [title isEqualToString:[JitouchLocalizations localizedString:@"All Applications"]]) {
+        [self selectItemAtIndex:0];
+        return;
+    }
+    if ([title isEqualToString:@"Other..."] || [title isEqualToString:[JitouchLocalizations localizedString:@"Other..."]]) {
+        [self selectItemAtIndex:[self numberOfItems] - 1];
+        return;
+    }
+    [super selectItemWithTitle:title];
+}
+
+- (NSString*)titleOfSelectedItem {
+    if ([self indexOfSelectedItem] == 0) {
+        return @"All Applications";
+    }
+    if ([self indexOfSelectedItem] == [self numberOfItems] - 1) {
+        return @"Other...";
+    }
+    return [super titleOfSelectedItem];
+}
+
 - (void)awakeFromNib {
     isPrefPane = YES;
     [Settings loadSettings:self];
 
-    [self addItemWithTitle:@"All Applications"];
+    [self addItemWithTitle:[JitouchLocalizations localizedString:@"All Applications"]];
     [[self menu] addItem:[NSMenuItem separatorItem]];
 
     for (NSUInteger i = 0; i<[allApps count]; i++) {
@@ -67,7 +90,16 @@
     }
 
     [[self menu] addItem:[NSMenuItem separatorItem]];
-    [self addItemWithTitle:@"Other..."];
+    [self addItemWithTitle:[JitouchLocalizations localizedString:@"Other..."]];
+}
+
+- (void)updateLocalization {
+    if ([self numberOfItems] > 0) {
+        [[self itemAtIndex:0] setTitle:[JitouchLocalizations localizedString:@"All Applications"]];
+    }
+    if ([self numberOfItems] > 1) {
+        [[self lastItem] setTitle:[JitouchLocalizations localizedString:@"Other..."]];
+    }
 }
 
 @end

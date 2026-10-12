@@ -13,9 +13,56 @@
 #import "ImageAndTextCell.h"
 #import "MAAttachedWindow.h"
 #import "ApplicationButton.h"
-
+#import "JitouchLocalizations.h"
 
 @implementation MagicMouseTab
+
+- (void)updateLocalization {
+    [cbAll setTitle:[JitouchLocalizations localizedString:@"Enable Magic Mouse gestures"]];
+    [[rdMMHanded cellAtRow:0 column:0] setTitle:[JitouchLocalizations localizedString:@"Right-handed"]];
+    [[rdMMHanded cellAtRow:0 column:1] setTitle:[JitouchLocalizations localizedString:@"Left-handed"]];
+    [addButton setTitle:[JitouchLocalizations localizedString:@"Add"]];
+    [removeButton setTitle:[JitouchLocalizations localizedString:@"Remove"]];
+    [restoreDefaultsButton setTitle:[JitouchLocalizations localizedString:@"Restore Defaults"]];
+
+    NSTableColumn *c0 = [commandOutlineView tableColumnWithIdentifier:@"Gesture"];
+    NSTableColumn *c1 = [commandOutlineView tableColumnWithIdentifier:@"Command"];
+    NSTableColumn *c2 = [commandOutlineView tableColumnWithIdentifier:@"Enable"];
+    if (c0) [[c0 headerCell] setStringValue:[JitouchLocalizations localizedString:@"Gestures"]];
+    if (c1) [[c1 headerCell] setStringValue:[JitouchLocalizations localizedString:@"Action"]];
+    if (c2) [[c2 headerCell] setStringValue:[JitouchLocalizations localizedString:@"Enable"]];
+
+    [commandOutlineView reloadData];
+    [applicationButton updateLocalization];
+
+    if (commandSheet) {
+        [commandSheet setTitle:[JitouchLocalizations localizedString:@"Gesture Settings"]];
+        for (NSView *v in [[commandSheet contentView] subviews]) {
+            if ([v isKindOfClass:[NSTextField class]]) {
+                NSTextField *tf = (NSTextField *)v;
+                NSString *str = [tf stringValue];
+                NSString *canonical = [JitouchLocalizations canonicalUIString:str];
+                if (!canonical) canonical = str;
+                if ([canonical isEqualToString:@"Application:"] ||
+                    [canonical isEqualToString:@"Gesture:"] ||
+                    [canonical isEqualToString:@"Action:"] ||
+                    [canonical isEqualToString:@"or"] ||
+                    [canonical hasPrefix:@"Or press a shortcut"]) {
+                    [tf setStringValue:[JitouchLocalizations localizedString:canonical]];
+                }
+            } else if ([v isKindOfClass:[NSButton class]] && v != commitButton) {
+                NSButton *btn = (NSButton *)v;
+                NSString *title = [btn title];
+                NSString *canonical = [JitouchLocalizations canonicalUIString:title];
+                if (!canonical) canonical = title;
+                if ([canonical isEqualToString:@"Cancel"]) {
+                    [btn setTitle:[JitouchLocalizations localizedString:@"Cancel"]];
+                }
+            }
+        }
+        [commitButton setTitle:addsCommand ? [JitouchLocalizations localizedString:@"Add"] : [JitouchLocalizations localizedString:@"Save"]];
+    }
+}
 
 - (void)enUpdated {
     if (enAll) {
@@ -161,10 +208,12 @@
                                                                 onSide:0
                                                             atDistance:2.0];
         [tmp setDevice:1];
-        [tmp setBackgroundColor:[NSColor colorWithDeviceRed:1 green:1 blue:1 alpha:0.8]];
-        [tmp setBorderWidth:0];
-        [tmp setArrowBaseWidth:3*5];
-        [tmp setArrowHeight:2*5];
+        [tmp setBackgroundColor:[MAAttachedWindow defaultWindowBackgroundColor]];
+        [tmp setBorderColor:[MAAttachedWindow defaultWindowBorderColor]];
+        [tmp setBorderWidth:1.0];
+        [tmp setCornerRadius:12.0];
+        [tmp setArrowBaseWidth:14.0];
+        [tmp setArrowHeight:10.0];
 
 
         [window addChildWindow:tmp ordered:NSWindowAbove];
@@ -222,7 +271,11 @@
 - (id)outlineView:(NSOutlineView *)outlineView objectValueForTableColumn:(NSTableColumn *)tableColumn byItem:(id)item {
     if ([outlineView levelForItem:item] == 0) {
         if ([[tableColumn identifier] isEqualToString:@"Gesture"]) {
-            return [item objectForKey:@"Application"];
+            NSString *app = [item objectForKey:@"Application"];
+            if ([app isEqualToString:@"All Applications"]) {
+                return [JitouchLocalizations localizedString:@"All Applications"];
+            }
+            return app;
         } else if ([[tableColumn identifier] isEqualToString:@"Enable"]) {
             BOOL foundEnable=NO, foundDisable=NO;
             for (NSDictionary *command in [item objectForKey:@"Gestures"]) {
@@ -243,9 +296,13 @@
         }
     } else {
         if ([[tableColumn identifier] isEqualToString:@"Gesture"]) {
-            return [item objectForKey:@"Gesture"];
+            return [JitouchLocalizations localizedGestureName:[item objectForKey:@"Gesture"]];
         } else if ([[tableColumn identifier] isEqualToString:@"Command"]) {
-            return [item objectForKey:@"Command"];
+            if ([[item objectForKey:@"IsAction"] boolValue]) {
+                return [JitouchLocalizations localizedActionName:[item objectForKey:@"Command"]];
+            } else {
+                return [item objectForKey:@"Command"];
+            }
         } else if ([[tableColumn identifier] isEqualToString:@"Enable"]) {
             return [item objectForKey:@"Enable"];
         }
@@ -420,8 +477,11 @@
         for (NSString *element in builtinCommands) {
             if ([element isEqualToString:@"---"])
                 [[actionButton menu] addItem:[NSMenuItem separatorItem]];
-            else
-                [actionButton addItemWithTitle:element];
+            else {
+                NSString *localizedTitle = [JitouchLocalizations localizedActionName:element];
+                [actionButton addItemWithTitle:localizedTitle];
+                [[actionButton lastItem] setRepresentedObject:element];
+            }
         }
 
         [shortcutTextField setEnabled:YES];
@@ -435,7 +495,10 @@
     if (saveTitle == nil || [saveTitle isEqualToString:@""]) {
         [actionButton selectItemWithTitle:@"-"];
     } else {
-        NSInteger index = [actionButton indexOfItemWithTitle:saveTitle];
+        NSString *localizedTarget = [JitouchLocalizations localizedActionName:saveTitle];
+        NSInteger index = [actionButton indexOfItemWithTitle:localizedTarget];
+        if (index == -1)
+            index = [actionButton indexOfItemWithTitle:saveTitle];
         if (index == -1)
             [actionButton selectItemWithTitle:@"-"];
         else
@@ -584,9 +647,14 @@
 
     if ([[shortcutTextField stringValue] isEqualToString:@""]) {
         //action
+        NSString *cmdTitle = [actionButton titleOfSelectedItem];
+        NSString *canonicalCmd = [[actionButton selectedItem] representedObject];
+        if (!canonicalCmd) {
+            canonicalCmd = [JitouchLocalizations canonicalActionName:cmdTitle];
+        }
         newCommand = [[NSMutableDictionary alloc] initWithObjectsAndKeys:
                       newGesture, @"Gesture",
-                      [actionButton titleOfSelectedItem], @"Command",
+                      canonicalCmd, @"Command",
                       [NSNumber numberWithBool:YES], @"IsAction",
                       [NSNumber numberWithUnsignedInteger:0], @"ModifierFlags",
                       [NSNumber numberWithUnsignedShort:0], @"KeyCode",

@@ -2,6 +2,8 @@ project.xcworkspace
 xcuserdata
 /prefpane/Jitouch.app
 /build
+**/build/
+build/
 .DS_Store
 release/*.dmg
 release/*.zip

@@ -13,6 +13,7 @@
 #import "TrackpadTab.h"
 #import "MagicMouseTab.h"
 #import "RecognitionTab.h"
+#import "JitouchLocalizations.h"
 #import <Carbon/Carbon.h>
 
 @implementation JitouchPref
@@ -72,6 +73,90 @@ CFMachPortRef eventTap;
     [Settings noteSettingsUpdated];
 }
 
+- (IBAction)changeLanguage:(id)sender {
+    NSString *lang = [[sender selectedItem] representedObject];
+    if (lang) {
+        [Settings setKey:@"Language" with:lang];
+        [Settings noteSettingsUpdated];
+        [self updateLocalization];
+    }
+}
+
+- (void)updateLocalization {
+    if (languageLabel) {
+        [languageLabel setStringValue:[JitouchLocalizations localizedString:@"Language:"]];
+    }
+    if (languagePopUp && [languagePopUp numberOfItems] > 0) {
+        [[languagePopUp itemAtIndex:0] setTitle:[JitouchLocalizations localizedString:@"Follow System"]];
+    }
+
+    [scAll setLabel:[JitouchLocalizations localizedString:@"Off"] forSegment:0];
+    [scAll setLabel:[JitouchLocalizations localizedString:@"On"] forSegment:1];
+
+    [cbShowIcon setTitle:[JitouchLocalizations localizedString:@"Show Icon in Menu Bar"]];
+
+    NSView *bottomView = [cbShowIcon superview];
+    for (NSView *v in [bottomView subviews]) {
+        if ([v isKindOfClass:[NSTextField class]] && v != languageLabel) {
+            NSTextField *tf = (NSTextField *)v;
+            NSString *val = [tf stringValue];
+            NSString *canonical = [JitouchLocalizations canonicalUIString:val];
+            if (!canonical) canonical = val;
+            if ([canonical isEqualToString:@"Tap Speed"] || [canonical isEqualToString:@"Slow"] ||
+                [canonical isEqualToString:@"Fast"] || [canonical isEqualToString:@"Sensitivity"] ||
+                [canonical isEqualToString:@"Soft"] || [canonical isEqualToString:@"Hard"]) {
+                [tf setStringValue:[JitouchLocalizations localizedString:canonical]];
+            }
+        }
+    }
+
+    [sdClickSpeed setToolTip:[JitouchLocalizations localizedString:@"Determine how fast you need to tap fingers to perform actions"]];
+    [sdSensitivity setToolTip:[JitouchLocalizations localizedString:@"Higher sensitivity means you need to tap the trackpad harder"]];
+
+    if ([mainTabView numberOfTabViewItems] >= 4) {
+        [[mainTabView tabViewItemAtIndex:0] setLabel:[JitouchLocalizations localizedString:@"Trackpad"]];
+        [[mainTabView tabViewItemAtIndex:1] setLabel:[JitouchLocalizations localizedString:@"Magic Mouse"]];
+        [[mainTabView tabViewItemAtIndex:2] setLabel:[JitouchLocalizations localizedString:@"Characters"]];
+        [[mainTabView tabViewItemAtIndex:3] setLabel:[JitouchLocalizations localizedString:@"About"]];
+    }
+
+    if ([mainTabView numberOfTabViewItems] >= 4) {
+        NSView *aboutView = [[mainTabView tabViewItemAtIndex:3] view];
+        for (NSView *v in [aboutView subviews]) {
+            if ([v isKindOfClass:[NSTextField class]]) {
+                NSTextField *tf = (NSTextField *)v;
+                NSString *val = [tf stringValue];
+                NSString *canonical = [JitouchLocalizations canonicalUIString:val];
+                if (!canonical) canonical = val;
+                if ([canonical isEqualToString:@"Logging Mode"]) {
+                    [tf setStringValue:[JitouchLocalizations localizedString:@"Logging Mode"]];
+                }
+            }
+        }
+    }
+
+    if (loggingMode) {
+        for (NSMenuItem *item in [loggingMode itemArray]) {
+            switch (item.tag) {
+                case 0: [item setTitle:[JitouchLocalizations localizedString:@"Default"]]; break;
+                case -1: [item setTitle:[JitouchLocalizations localizedString:@"Quiet"]]; break;
+                case 1: [item setTitle:[JitouchLocalizations localizedString:@"Info"]]; break;
+                case 2: [item setTitle:[JitouchLocalizations localizedString:@"Debug"]]; break;
+            }
+        }
+    }
+
+    if (trackpadTab && [trackpadTab respondsToSelector:@selector(updateLocalization)]) {
+        [trackpadTab performSelector:@selector(updateLocalization)];
+    }
+    if (magicMouseTab && [magicMouseTab respondsToSelector:@selector(updateLocalization)]) {
+        [magicMouseTab performSelector:@selector(updateLocalization)];
+    }
+    if (recognitionTab && [recognitionTab respondsToSelector:@selector(updateLocalization)]) {
+        [recognitionTab performSelector:@selector(updateLocalization)];
+    }
+}
+
 - (id)windowWillReturnFieldEditor:(NSWindow *)sender toObject:(id)anObject {
     if ([anObject isKindOfClass:[KeyTextField class]]) {
         if (!keyTextView) {
@@ -100,6 +185,18 @@ CFMachPortRef eventTap;
 
     [scAll setSelectedSegment:enAll];
     [self enUpdated];
+
+    if (languagePopUp) {
+        NSString *savedLang = [settings objectForKey:@"Language"];
+        if (!savedLang || [savedLang isEqualToString:@"auto"]) {
+            [languagePopUp selectItemAtIndex:0];
+        } else if ([savedLang isEqualToString:@"zh-Hans"]) {
+            [languagePopUp selectItemAtIndex:2];
+        } else {
+            [languagePopUp selectItemAtIndex:1];
+        }
+    }
+    [self updateLocalization];
 }
 
 
@@ -262,6 +359,47 @@ static CGEventRef CGEventCallback(CGEventTapProxy proxy, CGEventType type, CGEve
     [loggingMode selectItemWithTag:logLevel];
 
     [self enUpdated];
+
+    if (!languagePopUp) {
+        NSView *bottomView = [cbShowIcon superview];
+        languageLabel = [[NSTextField alloc] initWithFrame:NSMakeRect(145, 59, 60, 18)];
+        [languageLabel setBezeled:NO];
+        [languageLabel setDrawsBackground:NO];
+        [languageLabel setEditable:NO];
+        [languageLabel setSelectable:NO];
+        [languageLabel setAlignment:NSTextAlignmentRight];
+        [languageLabel setFont:[NSFont systemFontOfSize:[NSFont smallSystemFontSize]]];
+        [languageLabel setTextColor:[NSColor labelColor]];
+        [bottomView addSubview:languageLabel];
+
+        languagePopUp = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(208, 54, 118, 25) pullsDown:NO];
+        [languagePopUp setBezelStyle:NSBezelStyleRounded];
+        [languagePopUp setFont:[NSFont systemFontOfSize:[NSFont smallSystemFontSize]]];
+
+        [languagePopUp removeAllItems];
+        NSArray *languages = [JitouchLocalizations supportedLanguages];
+        for (NSDictionary *info in languages) {
+            [languagePopUp addItemWithTitle:[info objectForKey:@"native"]];
+            [[languagePopUp lastItem] setRepresentedObject:[info objectForKey:@"code"]];
+        }
+
+        NSString *savedLang = [settings objectForKey:@"Language"];
+        if (!savedLang || [savedLang length] == 0) savedLang = @"auto";
+        NSInteger selectedIndex = 0;
+        for (NSInteger i = 0; i < [languagePopUp numberOfItems]; i++) {
+            if ([[[languagePopUp itemAtIndex:i] representedObject] isEqualToString:savedLang]) {
+                selectedIndex = i;
+                break;
+            }
+        }
+        [languagePopUp selectItemAtIndex:selectedIndex];
+
+        [languagePopUp setTarget:self];
+        [languagePopUp setAction:@selector(changeLanguage:)];
+        [bottomView addSubview:languagePopUp];
+    }
+
+    [self updateLocalization];
 
     [[NSDistributedNotificationCenter defaultCenter] addObserver: self
                                                         selector: @selector(settingsUpdated:)
