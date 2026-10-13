@@ -63,7 +63,7 @@
                                               styleMask:style
                                                 backing:NSBackingStoreBuffered
                                                   defer:NO];
-    [self.window setTitle:@"Jitouch Preferences"];
+    [self.window setTitle:@"Jitouch 3.0 Preferences"];
     [self.window center];
     [self.window setContentView:mainView];
     [self.window setDelegate:self];

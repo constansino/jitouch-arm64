@@ -24,10 +24,29 @@
     KeyTextView *keyTextView;
     NSPopUpButton *languagePopUp;
     NSTextField *languageLabel;
+
+    NSTabViewItem *settingsTabItem;
+    NSView *settingsView;
+    NSBox *settingsLangBox;
+    NSTextField *settingsLangLbl;
+    NSPopUpButton *settingsLangPopUp;
+    NSTextField *settingsLangDesc;
+    NSBox *settingsGeneralBox;
+    NSButton *settingsCbIcon;
+    NSTextField *settingsGestureLbl;
+    NSSegmentedControl *settingsSc;
+    NSBox *settingsSysBox;
+    NSTextField *settingsLogLbl;
+    NSPopUpButton *settingsLogPop;
+    NSTextField *settingsA11yLbl;
+    NSTextField *settingsVerLbl;
 }
 
 - (IBAction)change:(id)sender;
 - (IBAction)changeLanguage:(id)sender;
+- (IBAction)settingsCbIconChanged:(id)sender;
+- (IBAction)settingsScChanged:(id)sender;
+- (IBAction)settingsLogChanged:(id)sender;
 - (void)updateLocalization;
 - (void)mainViewDidLoad;
 

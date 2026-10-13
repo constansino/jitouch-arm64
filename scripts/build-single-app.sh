@@ -87,7 +87,7 @@ mkdir -p "$DMG_ROOT"
 ln -s /Applications "$DMG_ROOT/Applications"
 
 hdiutil create \
-  -volname "Jitouch ARM64" \
+  -volname "Jitouch 3.0" \
   -srcfolder "$DMG_ROOT" \
   -ov \
   -format UDZO \

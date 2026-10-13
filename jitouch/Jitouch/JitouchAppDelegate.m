@@ -103,18 +103,52 @@ CGKeyCode keyMap[128]; // for dvorak support
     return YES;
 }
 
+- (void)rebuildMenuItems {
+    if (!theMenu) return;
+    [theMenu removeAllItems];
+
+    if (enAll)
+        [theMenu addItemWithTitle:[JitouchLocalizations localizedString:@"Turn Jitouch Off"] action:@selector(switchChange:) keyEquivalent:@""];
+    else
+        [theMenu addItemWithTitle:[JitouchLocalizations localizedString:@"Turn Jitouch On"] action:@selector(switchChange:) keyEquivalent:@""];
+
+    NSMenuItem *langItem = [theMenu addItemWithTitle:[JitouchLocalizations localizedString:@"Language"] action:nil keyEquivalent:@""];
+    NSMenu *langSubmenu = [[[NSMenu alloc] initWithTitle:@"Language"] autorelease];
+    NSString *currLang = [settings objectForKey:@"Language"];
+    if (!currLang || [currLang length] == 0) currLang = @"auto";
+    for (NSDictionary *info in [JitouchLocalizations supportedLanguages]) {
+        NSString *code = [info objectForKey:@"code"];
+        NSString *title = [info objectForKey:@"native"];
+        NSMenuItem *subItem = [langSubmenu addItemWithTitle:title action:@selector(changeLanguageFromMenu:) keyEquivalent:@""];
+        [subItem setRepresentedObject:code];
+        [subItem setTarget:self];
+        if ([code isEqualToString:currLang]) {
+            [subItem setState:NSControlStateValueOn];
+        } else {
+            [subItem setState:NSControlStateValueOff];
+        }
+    }
+    [langItem setSubmenu:langSubmenu];
+
+    [theMenu addItem:[NSMenuItem separatorItem]];
+    [theMenu addItemWithTitle:[JitouchLocalizations localizedString:@"Open Preferences..."] action:@selector(preferences:) keyEquivalent:@""];
+    [theMenu addItem:[NSMenuItem separatorItem]];
+    [theMenu addItemWithTitle:[JitouchLocalizations localizedString:@"Quit Jitouch"] action:@selector(quit:) keyEquivalent:@""];
+}
+
+- (void)changeLanguageFromMenu:(NSMenuItem *)sender {
+    NSString *lang = [sender representedObject];
+    if (lang) {
+        [Settings setKey:@"Language" with:lang];
+        [Settings noteSettingsUpdated];
+        [self refreshMenu];
+    }
+}
+
 - (void)showIcon {
     theMenu = [[[NSMenu alloc] initWithTitle:@"Contextual Menu"] autorelease];
 
-    if (enAll)
-        [theMenu insertItemWithTitle:[JitouchLocalizations localizedString:@"Turn Jitouch Off"] action:@selector(switchChange:) keyEquivalent:@"" atIndex:0];
-    else
-        [theMenu insertItemWithTitle:[JitouchLocalizations localizedString:@"Turn Jitouch On"] action:@selector(switchChange:) keyEquivalent:@"" atIndex:0];
-
-    //[theMenu insertItem:[NSMenuItem separatorItem] atIndex:1];
-    [theMenu insertItemWithTitle:[JitouchLocalizations localizedString:@"Open Preferences..."] action:@selector(preferences:) keyEquivalent:@"" atIndex:1];
-    [theMenu insertItem:[NSMenuItem separatorItem] atIndex:2];
-    [theMenu insertItemWithTitle:[JitouchLocalizations localizedString:@"Quit Jitouch"] action:@selector(quit:) keyEquivalent:@"" atIndex:3];
+    [self rebuildMenuItems];
 
     NSStatusBar *bar = [NSStatusBar systemStatusBar];
     theItem = [bar statusItemWithLength:NSSquareStatusItemLength];
@@ -184,17 +218,7 @@ CGKeyCode keyMap[128]; // for dvorak support
         [self hideIcon];
     }
     if (theItem && theMenu) {
-        if (enAll) {
-            [[theMenu itemAtIndex:0] setTitle:[JitouchLocalizations localizedString:@"Turn Jitouch Off"]];
-        } else {
-            [[theMenu itemAtIndex:0] setTitle:[JitouchLocalizations localizedString:@"Turn Jitouch On"]];
-        }
-        if ([theMenu numberOfItems] > 1) {
-            [[theMenu itemAtIndex:1] setTitle:[JitouchLocalizations localizedString:@"Open Preferences..."]];
-        }
-        if ([theMenu numberOfItems] > 3) {
-            [[theMenu itemAtIndex:3] setTitle:[JitouchLocalizations localizedString:@"Quit Jitouch"]];
-        }
+        [self rebuildMenuItems];
         [self updateIconImage];
     }
 }

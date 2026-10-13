@@ -89,7 +89,20 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Open Preferences...": @"打开偏好设置...",
             @"Quit Jitouch": @"退出 Jitouch",
             @"Determine how fast you need to tap fingers to perform actions": @"设置触发手势所需的双击/轻点速度间隔",
-            @"Higher sensitivity means you need to tap the trackpad harder": @"较高的灵敏度需要更用力/更大面积接触触控板"
+            @"Higher sensitivity means you need to tap the trackpad harder": @"较高的灵敏度需要更用力/更大面积接触触控板",
+            @"Settings": @"设置",
+            @"Interface Language": @"界面语言",
+            @"Select interface language, changes take effect immediately": @"选择偏好设置与状态栏界面的显示语言，即时生效。",
+            @"General Options": @"常规选项",
+            @"Start Jitouch at login": @"开机自动启动 Jitouch",
+            @"Global Gesture Recognition:": @"手势识别总开关:",
+            @"Diagnostics & System": @"系统与诊断",
+            @"Logging Mode:": @"日志模式:",
+            @"Accessibility Status:": @"辅助功能权限:",
+            @"Authorized": @"已授权 ✓",
+            @"Not Authorized": @"未授权 ⚠️ (请在系统设置中允许)",
+            @"Version 3.0": @"Jitouch 3.0 (原生 Universal / Apple Silicon 优化)",
+
         };
 
         NSDictionary *uiZhHant = @{
@@ -152,7 +165,20 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Open Preferences...": @"打開偏好設定...",
             @"Quit Jitouch": @"結束 Jitouch",
             @"Determine how fast you need to tap fingers to perform actions": @"設定觸發手勢所需的輕點速度間隔",
-            @"Higher sensitivity means you need to tap the trackpad harder": @"較高的靈敏度需要更用力/更大接觸面積"
+            @"Higher sensitivity means you need to tap the trackpad harder": @"較高的靈敏度需要更用力/更大接觸面積",
+            @"Settings": @"設定",
+            @"Interface Language": @"介面語言",
+            @"Select interface language, changes take effect immediately": @"選擇偏好設定與狀態列介面的顯示語言，即時生效。",
+            @"General Options": @"一般選項",
+            @"Start Jitouch at login": @"開機自動啟動 Jitouch",
+            @"Global Gesture Recognition:": @"手勢辨識總開關:",
+            @"Diagnostics & System": @"系統與診斷",
+            @"Logging Mode:": @"日誌輸出層級:",
+            @"Accessibility Status:": @"輔助功能權限:",
+            @"Authorized": @"已授權 ✓",
+            @"Not Authorized": @"未授權 ⚠️ (請在系統設定中允許)",
+            @"Version 3.0": @"Jitouch 3.0 (原生 Universal / Apple Silicon 優化)",
+
         };
 
         NSDictionary *uiJa = @{
@@ -215,7 +241,20 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Open Preferences...": @"設定を開く...",
             @"Quit Jitouch": @"Jitouch を終了",
             @"Determine how fast you need to tap fingers to perform actions": @"ジェスチャー実行のタップ間隔を調整します",
-            @"Higher sensitivity means you need to tap the trackpad harder": @"感度を上げるとよりしっかり触れる必要があります"
+            @"Higher sensitivity means you need to tap the trackpad harder": @"感度を上げるとよりしっかり触れる必要があります",
+            @"Settings": @"設定",
+            @"Interface Language": @"インターフェース言語",
+            @"Select interface language, changes take effect immediately": @"Jitouch の表示言語を選択します。変更は即座に反映されます。",
+            @"General Options": @"一般オプション",
+            @"Start Jitouch at login": @"ログイン時に Jitouch を起動",
+            @"Global Gesture Recognition:": @"ジェスチャー認識マスター:",
+            @"Diagnostics & System": @"システムと診断",
+            @"Logging Mode:": @"ログ出力レベル:",
+            @"Accessibility Status:": @"アクセシビリティ権限:",
+            @"Authorized": @"許可済み ✓",
+            @"Not Authorized": @"未許可 ⚠️ (システム設定で許可してください)",
+            @"Version 3.0": @"Jitouch 3.0 (ネイティブ Universal / Apple Silicon 最適化)",
+
         };
 
         NSDictionary *uiKo = @{
@@ -278,7 +317,20 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Open Preferences...": @"환경설정 열기...",
             @"Quit Jitouch": @"Jitouch 종료",
             @"Determine how fast you need to tap fingers to perform actions": @"제스처 인식에 필요한 손가락 탭 간격을 설정합니다",
-            @"Higher sensitivity means you need to tap the trackpad harder": @"민감도를 높이면 트랙패드를 더 확실하게 접촉해야 합니다"
+            @"Higher sensitivity means you need to tap the trackpad harder": @"민감도를 높이면 트랙패드를 더 확실하게 접촉해야 합니다",
+            @"Settings": @"설정",
+            @"Interface Language": @"인터페이스 언어",
+            @"Select interface language, changes take effect immediately": @"Jitouch의 표시 언어를 선택합니다. 변경 사항은 즉시 적용됩니다.",
+            @"General Options": @"일반 옵션",
+            @"Start Jitouch at login": @"로그인 시 Jitouch 자동 실행",
+            @"Global Gesture Recognition:": @"제스처 인식 마스터 스위치:",
+            @"Diagnostics & System": @"시스템 및 진단",
+            @"Logging Mode:": @"로그 수준:",
+            @"Accessibility Status:": @"손쉬운 사용 권한:",
+            @"Authorized": @"허용됨 ✓",
+            @"Not Authorized": @"허용되지 않음 ⚠️ (시스템 설정에서 활성화 필요)",
+            @"Version 3.0": @"Jitouch 3.0 (Universal / Apple Silicon 최적화)",
+
         };
 
         NSDictionary *uiDe = @{
@@ -341,7 +393,20 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Open Preferences...": @"Einstellungen öffnen...",
             @"Quit Jitouch": @"Jitouch beenden",
             @"Determine how fast you need to tap fingers to perform actions": @"Legt fest, wie schnell getippt werden muss",
-            @"Higher sensitivity means you need to tap the trackpad harder": @"Höhere Empfindlichkeit erfordert festeres Tippen"
+            @"Higher sensitivity means you need to tap the trackpad harder": @"Höhere Empfindlichkeit erfordert festeres Tippen",
+            @"Settings": @"Einstellungen",
+            @"Interface Language": @"Benutzeroberflächensprache",
+            @"Select interface language, changes take effect immediately": @"Wählen Sie die Benutzeroberflächensprache. Änderungen werden sofort übernommen.",
+            @"General Options": @"Allgemeine Optionen",
+            @"Start Jitouch at login": @"Jitouch bei der Anmeldung starten",
+            @"Global Gesture Recognition:": @"Hauptschalter Gestenerkennung:",
+            @"Diagnostics & System": @"System & Diagnose",
+            @"Logging Mode:": @"Protokollierungsmodus:",
+            @"Accessibility Status:": @"Bedienungshilfen-Status:",
+            @"Authorized": @"Autorisiert ✓",
+            @"Not Authorized": @"Nicht autorisiert ⚠️ (in Systemeinstellungen aktivieren)",
+            @"Version 3.0": @"Jitouch 3.0 (Universal / Apple Silicon optimiert)",
+
         };
 
         NSDictionary *uiFr = @{
@@ -404,7 +469,20 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Open Preferences...": @"Ouvrir les préférences...",
             @"Quit Jitouch": @"Quitter Jitouch",
             @"Determine how fast you need to tap fingers to perform actions": @"Détermine l'intervalle requis pour taper les doigts",
-            @"Higher sensitivity means you need to tap the trackpad harder": @"Une sensibilité plus élevée requiert un appui plus net"
+            @"Higher sensitivity means you need to tap the trackpad harder": @"Une sensibilité plus élevée requiert un appui plus net",
+            @"Settings": @"Réglages",
+            @"Interface Language": @"Langue de l'interface",
+            @"Select interface language, changes take effect immediately": @"Choisissez la langue de l'interface. Les modifications s'appliquent immédiatement.",
+            @"General Options": @"Options générales",
+            @"Start Jitouch at login": @"Lancer Jitouch à la connexion",
+            @"Global Gesture Recognition:": @"Reconnaissance des gestes :",
+            @"Diagnostics & System": @"Système et diagnostics",
+            @"Logging Mode:": @"Niveau de journalisation :",
+            @"Accessibility Status:": @"Statut d'accessibilité :",
+            @"Authorized": @"Autorisé ✓",
+            @"Not Authorized": @"Non autorisé ⚠️ (activer dans Réglages Système)",
+            @"Version 3.0": @"Jitouch 3.0 (Universal / Optimisé Apple Silicon)",
+
         };
 
         NSDictionary *uiEs = @{
@@ -467,7 +545,20 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Open Preferences...": @"Abrir preferencias...",
             @"Quit Jitouch": @"Salir de Jitouch",
             @"Determine how fast you need to tap fingers to perform actions": @"Determina la rapidez con la que tocar para accionar",
-            @"Higher sensitivity means you need to tap the trackpad harder": @"Mayor sensibilidad requiere mayor presión"
+            @"Higher sensitivity means you need to tap the trackpad harder": @"Mayor sensibilidad requiere mayor presión",
+            @"Settings": @"Ajustes",
+            @"Interface Language": @"Idioma de la interfaz",
+            @"Select interface language, changes take effect immediately": @"Elija el idioma de la interfaz. Los cambios se aplican de inmediato.",
+            @"General Options": @"Opciones generales",
+            @"Start Jitouch at login": @"Iniciar Jitouch al iniciar sesión",
+            @"Global Gesture Recognition:": @"Interruptor general de gestos:",
+            @"Diagnostics & System": @"Sistema y diagnóstico",
+            @"Logging Mode:": @"Nivel de registro:",
+            @"Accessibility Status:": @"Estado de accesibilidad:",
+            @"Authorized": @"Autorizado ✓",
+            @"Not Authorized": @"No autorizado ⚠️ (activar en Ajustes del Sistema)",
+            @"Version 3.0": @"Jitouch 3.0 (Universal / Optimizado para Apple Silicon)",
+
         };
 
         uiDictByLang = [@{
