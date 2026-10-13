@@ -23,4 +23,6 @@
 + (NSString *)canonicalGestureName:(NSString *)localizedGesture;
 + (NSString *)canonicalUIString:(NSString *)localizedUI;
 
++ (BOOL)isScriptPath:(NSString *)path;
+
 @end

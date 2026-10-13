@@ -51,6 +51,7 @@
 
     NSString *openFilePath;
     NSString *openURL;
+    BOOL isScript;
 }
 
 - (IBAction)change:(id)sender;

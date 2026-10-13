@@ -102,7 +102,10 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Authorized": @"已授权 ✓",
             @"Not Authorized": @"未授权 ⚠️ (请在系统设置中允许)",
             @"Version 3.0": @"Jitouch 3.0 (原生 Universal / Apple Silicon 优化)",
-
+            @"Select a script to run when gesture is triggered:": @"选择手势触发时执行的脚本:",
+            @"Choose Script": @"选择脚本",
+            @"Can't find the script \"%@\"": @"无法找到脚本 “%@”",
+            @"Can't open the file \"%@\"": @"无法打开文件 “%@”"
         };
 
         NSDictionary *uiZhHant = @{
@@ -178,7 +181,10 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Authorized": @"已授權 ✓",
             @"Not Authorized": @"未授權 ⚠️ (請在系統設定中允許)",
             @"Version 3.0": @"Jitouch 3.0 (原生 Universal / Apple Silicon 優化)",
-
+            @"Select a script to run when gesture is triggered:": @"選擇手勢觸發時執行的指令碼:",
+            @"Choose Script": @"選擇指令碼",
+            @"Can't find the script \"%@\"": @"無法找到指令碼「%@」",
+            @"Can't open the file \"%@\"": @"無法開啟檔案「%@」"
         };
 
         NSDictionary *uiJa = @{
@@ -254,7 +260,10 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Authorized": @"許可済み ✓",
             @"Not Authorized": @"未許可 ⚠️ (システム設定で許可してください)",
             @"Version 3.0": @"Jitouch 3.0 (ネイティブ Universal / Apple Silicon 最適化)",
-
+            @"Select a script to run when gesture is triggered:": @"ジェスチャー実行時に呼び出すスクリプトを選択:",
+            @"Choose Script": @"スクリプトを選択",
+            @"Can't find the script \"%@\"": @"スクリプト「%@」が見つかりません",
+            @"Can't open the file \"%@\"": @"ファイル「%@」を開けません"
         };
 
         NSDictionary *uiKo = @{
@@ -330,7 +339,10 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Authorized": @"허용됨 ✓",
             @"Not Authorized": @"허용되지 않음 ⚠️ (시스템 설정에서 활성화 필요)",
             @"Version 3.0": @"Jitouch 3.0 (Universal / Apple Silicon 최적화)",
-
+            @"Select a script to run when gesture is triggered:": @"제스처 트리거 시 실행할 스크립트 선택:",
+            @"Choose Script": @"스크립트 선택",
+            @"Can't find the script \"%@\"": @"스크립트 \"%@\"을(를) 찾을 수 없습니다",
+            @"Can't open the file \"%@\"": @"파일 \"%@\"을(를) 열 수 없습니다"
         };
 
         NSDictionary *uiDe = @{
@@ -406,7 +418,10 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Authorized": @"Autorisiert ✓",
             @"Not Authorized": @"Nicht autorisiert ⚠️ (in Systemeinstellungen aktivieren)",
             @"Version 3.0": @"Jitouch 3.0 (Universal / Apple Silicon optimiert)",
-
+            @"Select a script to run when gesture is triggered:": @"Wählen Sie ein Skript aus, das bei dieser Geste ausgeführt werden soll:",
+            @"Choose Script": @"Skript auswählen",
+            @"Can't find the script \"%@\"": @"Skript „%@“ konnte nicht gefunden werden",
+            @"Can't open the file \"%@\"": @"Datei „%@“ konnte nicht geöffnet werden"
         };
 
         NSDictionary *uiFr = @{
@@ -482,7 +497,10 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Authorized": @"Autorisé ✓",
             @"Not Authorized": @"Non autorisé ⚠️ (activer dans Réglages Système)",
             @"Version 3.0": @"Jitouch 3.0 (Universal / Optimisé Apple Silicon)",
-
+            @"Select a script to run when gesture is triggered:": @"Sélectionnez un script à exécuter lors du déclenchement du geste :",
+            @"Choose Script": @"Choisir un script",
+            @"Can't find the script \"%@\"": @"Impossible de trouver le script «%@»",
+            @"Can't open the file \"%@\"": @"Impossible d'ouvrir le fichier «%@»"
         };
 
         NSDictionary *uiEs = @{
@@ -558,7 +576,10 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Authorized": @"Autorizado ✓",
             @"Not Authorized": @"No autorizado ⚠️ (activar en Ajustes del Sistema)",
             @"Version 3.0": @"Jitouch 3.0 (Universal / Optimizado para Apple Silicon)",
-
+            @"Select a script to run when gesture is triggered:": @"Seleccione un script para ejecutar cuando se active el gesto:",
+            @"Choose Script": @"Elegir script",
+            @"Can't find the script \"%@\"": @"No se puede encontrar el script «%@»",
+            @"Can't open the file \"%@\"": @"No se puede abrir el archivo «%@»"
         };
 
         uiDictByLang = [@{
@@ -1032,6 +1053,7 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Paste": @"粘贴",
             @"Open Link in New Tab": @"在新标签页中打开链接",
             @"Open File...": @"打开指定文件...",
+            @"Run Script...": @"触发脚本...",
             @"Open Website...": @"打开指定网址..."
         };
 
@@ -1057,6 +1079,7 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Paste": @"貼上",
             @"Open Link in New Tab": @"在新增分頁中開啟連結",
             @"Open File...": @"開啟指定檔案...",
+            @"Run Script...": @"觸發指令碼...",
             @"Open Website...": @"開啟指定網站..."
         };
 
@@ -1082,6 +1105,7 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Paste": @"貼り付け",
             @"Open Link in New Tab": @"リンクを新規タブで開く",
             @"Open File...": @"ファイルを開く...",
+            @"Run Script...": @"スクリプトを実行...",
             @"Open Website...": @"ウェブサイトを開く..."
         };
 
@@ -1107,6 +1131,7 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Paste": @"붙여넣기",
             @"Open Link in New Tab": @"새 탭에서 링크 열기",
             @"Open File...": @"파일 열기...",
+            @"Run Script...": @"스크립트 실행...",
             @"Open Website...": @"웹사이트 열기..."
         };
 
@@ -1132,6 +1157,7 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Paste": @"Einsetzen",
             @"Open Link in New Tab": @"Link in neuem Tab öffnen",
             @"Open File...": @"Datei öffnen...",
+            @"Run Script...": @"Skript ausführen...",
             @"Open Website...": @"Website öffnen..."
         };
 
@@ -1157,6 +1183,7 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Paste": @"Coller",
             @"Open Link in New Tab": @"Ouvrir le lien dans un nouvel onglet",
             @"Open File...": @"Ouvrir un fichier...",
+            @"Run Script...": @"Exécuter le script...",
             @"Open Website...": @"Ouvrir un site web..."
         };
 
@@ -1182,6 +1209,7 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
             @"Paste": @"Pegar",
             @"Open Link in New Tab": @"Abrir enlace en nueva pestaña",
             @"Open File...": @"Abrir archivo...",
+            @"Run Script...": @"Ejecutar script...",
             @"Open Website...": @"Abrir sitio web..."
         };
 
@@ -1347,9 +1375,46 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
     return gesture;
 }
 
+static NSString *extractInner(NSString *str, NSString *prefix, NSString *suffix) {
+    if (!str || !prefix || !suffix) return nil;
+    if ([str hasPrefix:prefix] && [str hasSuffix:suffix] && str.length > (prefix.length + suffix.length)) {
+        NSUInteger start = prefix.length;
+        NSUInteger len = str.length - prefix.length - suffix.length;
+        return [str substringWithRange:NSMakeRange(start, len)];
+    }
+    return nil;
+}
+
 + (NSString *)localizedActionName:(NSString *)action {
     if (!action || action.length == 0) return @"";
     NSString *lang = [self currentLanguage];
+
+    // Dynamic pattern: Run "filename"
+    NSString *runName = extractInner(action, @"Run \"", @"\"");
+    if (runName) {
+        if ([lang isEqualToString:@"zh-Hans"]) return [NSString stringWithFormat:@"运行 “%@”", runName];
+        if ([lang isEqualToString:@"zh-Hant"]) return [NSString stringWithFormat:@"執行「%@」", runName];
+        if ([lang isEqualToString:@"ja"]) return [NSString stringWithFormat:@"「%@」を実行", runName];
+        if ([lang isEqualToString:@"ko"]) return [NSString stringWithFormat:@"\"%@\" 실행", runName];
+        if ([lang isEqualToString:@"de"]) return [NSString stringWithFormat:@"„%@“ ausführen", runName];
+        if ([lang isEqualToString:@"fr"]) return [NSString stringWithFormat:@"Exécuter «%@»", runName];
+        if ([lang isEqualToString:@"es"]) return [NSString stringWithFormat:@"Ejecutar «%@»", runName];
+        return action;
+    }
+
+    // Dynamic pattern: Open "filename"
+    NSString *openName = extractInner(action, @"Open \"", @"\"");
+    if (openName) {
+        if ([lang isEqualToString:@"zh-Hans"]) return [NSString stringWithFormat:@"打开 “%@”", openName];
+        if ([lang isEqualToString:@"zh-Hant"]) return [NSString stringWithFormat:@"開啟「%@」", openName];
+        if ([lang isEqualToString:@"ja"]) return [NSString stringWithFormat:@"「%@」を開く", openName];
+        if ([lang isEqualToString:@"ko"]) return [NSString stringWithFormat:@"\"%@\" 열기", openName];
+        if ([lang isEqualToString:@"de"]) return [NSString stringWithFormat:@"„%@“ öffnen", openName];
+        if ([lang isEqualToString:@"fr"]) return [NSString stringWithFormat:@"Ouvrir «%@»", openName];
+        if ([lang isEqualToString:@"es"]) return [NSString stringWithFormat:@"Abrir «%@»", openName];
+        return action;
+    }
+
     if ([lang isEqualToString:@"en"]) {
         NSString *canonical = [self canonicalActionName:action];
         return canonical ? canonical : action;
@@ -1378,6 +1443,26 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
 
 + (NSString *)canonicalActionName:(NSString *)localizedAction {
     if (!localizedAction || localizedAction.length == 0) return @"";
+
+    // Dynamic pattern: Run "..."
+    NSString *name = nil;
+    if ((name = extractInner(localizedAction, @"运行 “", @"”"))) return [NSString stringWithFormat:@"Run \"%@\"", name];
+    if ((name = extractInner(localizedAction, @"執行「", @"」"))) return [NSString stringWithFormat:@"Run \"%@\"", name];
+    if ((name = extractInner(localizedAction, @"「", @"」を実行"))) return [NSString stringWithFormat:@"Run \"%@\"", name];
+    if ((name = extractInner(localizedAction, @"\"", @"\" 실행"))) return [NSString stringWithFormat:@"Run \"%@\"", name];
+    if ((name = extractInner(localizedAction, @"„", @"“ ausführen"))) return [NSString stringWithFormat:@"Run \"%@\"", name];
+    if ((name = extractInner(localizedAction, @"Exécuter «", @"»"))) return [NSString stringWithFormat:@"Run \"%@\"", name];
+    if ((name = extractInner(localizedAction, @"Ejecutar «", @"»"))) return [NSString stringWithFormat:@"Run \"%@\"", name];
+
+    // Dynamic pattern: Open "..."
+    if ((name = extractInner(localizedAction, @"打开 “", @"”"))) return [NSString stringWithFormat:@"Open \"%@\"", name];
+    if ((name = extractInner(localizedAction, @"開啟「", @"」"))) return [NSString stringWithFormat:@"Open \"%@\"", name];
+    if ((name = extractInner(localizedAction, @"「", @"」を開く"))) return [NSString stringWithFormat:@"Open \"%@\"", name];
+    if ((name = extractInner(localizedAction, @"\"", @"\" 열기"))) return [NSString stringWithFormat:@"Open \"%@\"", name];
+    if ((name = extractInner(localizedAction, @"„", @"“ öffnen"))) return [NSString stringWithFormat:@"Open \"%@\"", name];
+    if ((name = extractInner(localizedAction, @"Ouvrir «", @"»"))) return [NSString stringWithFormat:@"Open \"%@\"", name];
+    if ((name = extractInner(localizedAction, @"Abrir «", @"»"))) return [NSString stringWithFormat:@"Open \"%@\"", name];
+
     NSString *val = [reverseActionMap objectForKey:localizedAction];
     return val ? val : localizedAction;
 }
@@ -1386,6 +1471,22 @@ static NSDictionary<NSString *, NSString *> *reverseActionMap = nil;
     if (!localizedUI || localizedUI.length == 0) return @"";
     NSString *val = [reverseUIMap objectForKey:localizedUI];
     return val ? val : localizedUI;
+}
+
++ (BOOL)isScriptPath:(NSString *)path {
+    if (!path || path.length == 0) return NO;
+    NSString *ext = [[path pathExtension] lowercaseString];
+    return [ext isEqualToString:@"sh"] ||
+           [ext isEqualToString:@"zsh"] ||
+           [ext isEqualToString:@"bash"] ||
+           [ext isEqualToString:@"command"] ||
+           [ext isEqualToString:@"scpt"] ||
+           [ext isEqualToString:@"scptd"] ||
+           [ext isEqualToString:@"applescript"] ||
+           [ext isEqualToString:@"py"] ||
+           [ext isEqualToString:@"rb"] ||
+           [ext isEqualToString:@"pl"] ||
+           [ext isEqualToString:@"js"];
 }
 
 @end

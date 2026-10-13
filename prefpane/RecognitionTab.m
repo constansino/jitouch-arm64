@@ -466,6 +466,7 @@
                                            @"Launch Browser",
                                              @"Launch Finder",
                                            @"Open File...",
+                                           @"Run Script...",
                                            @"Open Website...",
                                            nil];
         if (![[applicationButton titleOfSelectedItem] isEqualToString:@"Safari"]) {
@@ -474,7 +475,11 @@
 
         if (openFilePath) {
             NSString *fileName = [openFilePath lastPathComponent];
-            [builtinCommands insertObject:[NSString stringWithFormat:@"Open \"%@\"", fileName] atIndex:[builtinCommands count]];
+            if (isScript) {
+                [builtinCommands insertObject:[NSString stringWithFormat:@"Run \"%@\"", fileName] atIndex:[builtinCommands count]];
+            } else {
+                [builtinCommands insertObject:[NSString stringWithFormat:@"Open \"%@\"", fileName] atIndex:[builtinCommands count]];
+            }
         }
         if (openURL) {
             [builtinCommands insertObject:[NSString stringWithFormat:@"Open \"%@\"", openURL] atIndex:[builtinCommands count]];
@@ -558,8 +563,9 @@
     window = [mainView window];
     if (eventKeyboard) CGEventTapEnable(eventKeyboard, true);
 
-    openFilePath = nil;
-    openURL = nil;
+    if (openFilePath) { [openFilePath release]; openFilePath = nil; }
+    if (openURL) { [openURL release]; openURL = nil; }
+    isScript = NO;
     if (addsCommand) {
 
         if ([commandOutlineView selectedRow] != -1) {
@@ -589,16 +595,34 @@
         [self loadGestureTableView];
 
         if ([[oldItem objectForKey:@"IsAction"] boolValue] && [oldItem objectForKey:@"OpenFilePath"]) {
-            openFilePath = [oldItem objectForKey:@"OpenFilePath"];
+            openFilePath = [[oldItem objectForKey:@"OpenFilePath"] copy];
+            if ([[oldItem objectForKey:@"IsScript"] boolValue]) {
+                isScript = YES;
+            } else {
+                NSString *oldCmd = [oldItem objectForKey:@"Command"];
+                if ([oldCmd hasPrefix:@"Run "] || [JitouchLocalizations isScriptPath:openFilePath]) {
+                    isScript = YES;
+                } else {
+                    isScript = NO;
+                }
+            }
         }
         if ([[oldItem objectForKey:@"IsAction"] boolValue] && [oldItem objectForKey:@"OpenURL"]) {
-            openURL = [oldItem objectForKey:@"OpenURL"];
+            openURL = [[oldItem objectForKey:@"OpenURL"] copy];
         }
 
         [self loadActionButton];
 
         if ([[oldItem objectForKey:@"IsAction"] boolValue]) {
-            [actionButton selectItemWithTitle:[oldItem objectForKey:@"Command"]];
+            NSString *oldCmd = [oldItem objectForKey:@"Command"];
+            NSString *localizedCmd = [JitouchLocalizations localizedActionName:oldCmd];
+            NSInteger idx = [actionButton indexOfItemWithTitle:localizedCmd];
+            if (idx == -1) idx = [actionButton indexOfItemWithTitle:oldCmd];
+            if (idx != -1) {
+                [actionButton selectItemAtIndex:idx];
+            } else {
+                [actionButton selectItemWithTitle:@"-"];
+            }
             [shortcutTextField setStringValue:@""];
         } else {
             [actionButton setTitle:@""];
@@ -629,13 +653,15 @@
 
 - (IBAction)okUrlWindow:(id)sender {
     [NSApp endSheet:urlWindow];
-    openFilePath = nil;
-    openURL = [urlWindowUrl stringValue];
-    openURL = [openURL stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-    if (![[NSURL URLWithString:openURL] scheme]) {
-        openURL = [NSString stringWithFormat:@"http://%@", openURL];
+    if (openFilePath) { [openFilePath release]; openFilePath = nil; }
+    isScript = NO;
+    if (openURL) [openURL release];
+    NSString *rawUrl = [urlWindowUrl stringValue];
+    rawUrl = [rawUrl stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    if (![[NSURL URLWithString:rawUrl] scheme]) {
+        rawUrl = [NSString stringWithFormat:@"http://%@", rawUrl];
     }
-    [openURL retain];
+    openURL = [rawUrl copy];
     [self loadActionButton];
     [actionButton selectItemWithTitle:[NSString stringWithFormat:@"Open \"%@\"", openURL]];
 }
@@ -650,7 +676,9 @@
     [gestureTableView hidePreview];
     CGEventTapEnable(eventKeyboard, false);
     [NSApp endSheet:commandSheet];
-
+    if (openFilePath) { [openFilePath release]; openFilePath = nil; }
+    if (openURL) { [openURL release]; openURL = nil; }
+    isScript = NO;
 }
 
 
@@ -680,10 +708,13 @@
                       [NSNumber numberWithUnsignedShort:0], @"KeyCode",
                       [NSNumber numberWithInt:NSControlStateValueOn], @"Enable",
                       nil];
-        if (openFilePath) {
+        if (openFilePath && ([canonicalCmd hasPrefix:@"Open \""] || [canonicalCmd hasPrefix:@"Run \""])) {
             [newCommand setObject:openFilePath forKey:@"OpenFilePath"];
+            if (isScript) {
+                [newCommand setObject:[NSNumber numberWithBool:YES] forKey:@"IsScript"];
+            }
         }
-        if (openURL) {
+        if (openURL && [canonicalCmd hasPrefix:@"Open \""]) {
             [newCommand setObject:openURL forKey:@"OpenURL"];
         }
     } else {
@@ -796,20 +827,66 @@
         //[commitButton becomeFirstResponder];
 
 
-        if ([[actionButton titleOfSelectedItem] isEqualToString:@"Open File..."]) {
+        NSString *canonicalAction = [[actionButton selectedItem] representedObject];
+        if (!canonicalAction) {
+            canonicalAction = [JitouchLocalizations canonicalActionName:[actionButton titleOfSelectedItem]];
+        }
+
+        if ([canonicalAction isEqualToString:@"Run Script..."]) {
             NSOpenPanel *oPanel = [NSOpenPanel openPanel];
-            [oPanel setCanChooseDirectories:YES];
+            [oPanel setCanChooseDirectories:NO];
+            [oPanel setCanChooseFiles:YES];
+            [oPanel setAllowsMultipleSelection:NO];
+            [oPanel setAllowedFileTypes:@[@"sh", @"command", @"zsh", @"bash", @"scpt", @"scptd", @"applescript", @"py", @"rb", @"pl", @"js"]];
+            [oPanel setAllowsOtherFileTypes:YES];
+            [oPanel setMessage:[JitouchLocalizations localizedString:@"Select a script to run when gesture is triggered:"]];
+            [oPanel setPrompt:[JitouchLocalizations localizedString:@"Choose Script"]];
             NSModalResponse result = [oPanel runModal];
 
             if (result == NSModalResponseOK) {
-                openFilePath = [[[oPanel URL] path] copy]; //TODO: mem leak
-                openURL = nil;
+                if (openFilePath) [openFilePath release];
+                openFilePath = [[[oPanel URL] path] copy];
+                if (openURL) { [openURL release]; openURL = nil; }
+                isScript = YES;
                 [self loadActionButton];
-                [actionButton selectItemWithTitle:[NSString stringWithFormat:@"Open \"%@\"", [openFilePath lastPathComponent]]];
+                NSString *actionName = [NSString stringWithFormat:@"Run \"%@\"", [openFilePath lastPathComponent]];
+                NSString *localizedAction = [JitouchLocalizations localizedActionName:actionName];
+                NSInteger idx = [actionButton indexOfItemWithTitle:localizedAction];
+                if (idx == -1) idx = [actionButton indexOfItemWithTitle:actionName];
+                if (idx != -1) {
+                    [actionButton selectItemAtIndex:idx];
+                } else {
+                    [actionButton selectItemWithTitle:localizedAction];
+                }
             } else {
                 [actionButton selectItemWithTitle:@"-"];
             }
-        } else if ([[actionButton titleOfSelectedItem] isEqualToString:@"Open Website..."]) {
+        } else if ([canonicalAction isEqualToString:@"Open File..."]) {
+            NSOpenPanel *oPanel = [NSOpenPanel openPanel];
+            [oPanel setCanChooseDirectories:YES];
+            [oPanel setCanChooseFiles:YES];
+            [oPanel setAllowsMultipleSelection:NO];
+            NSModalResponse result = [oPanel runModal];
+
+            if (result == NSModalResponseOK) {
+                if (openFilePath) [openFilePath release];
+                openFilePath = [[[oPanel URL] path] copy];
+                if (openURL) { [openURL release]; openURL = nil; }
+                isScript = NO;
+                [self loadActionButton];
+                NSString *actionName = [NSString stringWithFormat:@"Open \"%@\"", [openFilePath lastPathComponent]];
+                NSString *localizedAction = [JitouchLocalizations localizedActionName:actionName];
+                NSInteger idx = [actionButton indexOfItemWithTitle:localizedAction];
+                if (idx == -1) idx = [actionButton indexOfItemWithTitle:actionName];
+                if (idx != -1) {
+                    [actionButton selectItemAtIndex:idx];
+                } else {
+                    [actionButton selectItemWithTitle:localizedAction];
+                }
+            } else {
+                [actionButton selectItemWithTitle:@"-"];
+            }
+        } else if ([canonicalAction isEqualToString:@"Open Website..."]) {
             if (openURL)
                 [urlWindowUrl setStringValue:openURL];
             else
@@ -925,6 +1002,8 @@
 }
 
 - (void)dealloc{;
+    if (openFilePath) [openFilePath release];
+    if (openURL) [openURL release];
     [allGestures release];
     [iconDict release];
     [super dealloc];

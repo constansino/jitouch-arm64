@@ -21,6 +21,7 @@
 #import "GestureWindow.h"
 #import "SizeHistory.h"
 #import "KeyUtility.h"
+#import "JitouchLocalizations.h"
 
 #define TRACKPAD 0
 #define MAGICMOUSE 1
@@ -940,23 +941,91 @@ static void doCommand(NSString *gesture, int device) {
                 if ([commandDict objectForKey:@"OpenFilePath"]) {
                     NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
                     NSString *openFilePath = [commandDict objectForKey:@"OpenFilePath"];
-                    if ([[NSFileManager defaultManager] fileExistsAtPath:openFilePath]) {
-                        NSString *extension = [openFilePath pathExtension];
-                        if ([extension isEqualToString:@"scpt"] || [extension isEqualToString:@"scptd"]) {
-                            NSString *script = [NSString stringWithFormat:@"osascript \"%@\"", [openFilePath stringByStandardizingPath]];
-                            NSArray *shArgs = [NSArray arrayWithObjects:@"-c", script, @"", nil];
-                            [NSTask launchedTaskWithLaunchPath:@"/bin/sh" arguments:shArgs];
+                    NSString *standardizedPath = [openFilePath stringByStandardizingPath];
+                    NSFileManager *fm = [NSFileManager defaultManager];
+
+                    NSString *commandName = [commandDict objectForKey:@"Command"];
+                    BOOL isExplicitScript = [[commandDict objectForKey:@"IsScript"] boolValue];
+                    BOOL isScriptCommand = (commandName && [commandName hasPrefix:@"Run "]);
+                    BOOL isScriptPath = [JitouchLocalizations isScriptPath:standardizedPath];
+                    BOOL shouldExecuteAsScript = isExplicitScript || isScriptCommand || isScriptPath;
+
+                    if ([fm fileExistsAtPath:standardizedPath]) {
+                        if (shouldExecuteAsScript) {
+                            NSString *extension = [[standardizedPath pathExtension] lowercaseString];
+                            NSString *launchPath = nil;
+                            NSArray *args = nil;
+
+                            if ([extension isEqualToString:@"scpt"] || [extension isEqualToString:@"scptd"] || [extension isEqualToString:@"applescript"]) {
+                                launchPath = @"/usr/bin/osascript";
+                                args = [NSArray arrayWithObject:standardizedPath];
+                            } else if ([extension isEqualToString:@"py"]) {
+                                if ([fm fileExistsAtPath:@"/usr/bin/python3"]) {
+                                    launchPath = @"/usr/bin/python3";
+                                } else if ([fm fileExistsAtPath:@"/opt/homebrew/bin/python3"]) {
+                                    launchPath = @"/opt/homebrew/bin/python3";
+                                } else if ([fm fileExistsAtPath:@"/usr/local/bin/python3"]) {
+                                    launchPath = @"/usr/local/bin/python3";
+                                } else {
+                                    launchPath = @"/usr/bin/python3";
+                                }
+                                args = [NSArray arrayWithObject:standardizedPath];
+                            } else if ([extension isEqualToString:@"sh"] || [extension isEqualToString:@"zsh"] || [extension isEqualToString:@"bash"] || [extension isEqualToString:@"command"]) {
+                                launchPath = @"/bin/zsh";
+                                args = [NSArray arrayWithObject:standardizedPath];
+                            } else if ([fm isExecutableFileAtPath:standardizedPath]) {
+                                launchPath = standardizedPath;
+                                args = [NSArray array];
+                            } else {
+                                // Default script runner fallback
+                                launchPath = @"/bin/zsh";
+                                args = [NSArray arrayWithObject:standardizedPath];
+                            }
+
+                            NSTask *task = [[NSTask alloc] init];
+                            [task setLaunchPath:launchPath];
+                            [task setArguments:args];
+
+                            NSString *workingDir = [standardizedPath stringByDeletingLastPathComponent];
+                            if (workingDir && [fm fileExistsAtPath:workingDir]) {
+                                [task setCurrentDirectoryPath:workingDir];
+                            }
+
+                            NSMutableDictionary *env = [[[NSProcessInfo processInfo] environment] mutableCopy];
+                            NSString *existingPath = [env objectForKey:@"PATH"];
+                            NSString *newPath = @"/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/local/sbin:/usr/bin:/bin:/usr/sbin:/sbin";
+                            if (existingPath && [existingPath length] > 0) {
+                                newPath = [NSString stringWithFormat:@"%@:%@", newPath, existingPath];
+                            }
+                            [env setObject:newPath forKey:@"PATH"];
+                            [task setEnvironment:env];
+                            [env release];
+
+                            NSError *taskError = nil;
+                            BOOL taskLaunched = NO;
+                            if (@available(macOS 10.13, *)) {
+                                taskLaunched = [task launchAndReturnError:&taskError];
+                            } else {
+                                [task launch];
+                                taskLaunched = YES;
+                            }
+
+                            if (!taskLaunched && taskError) {
+                                NSLog(@"[Jitouch] Failed to launch script '%@': %@", standardizedPath, taskError);
+                            }
+                            [task release];
                         } else {
-                               [[NSWorkspace sharedWorkspace] openFile:openFilePath];
-                           }
+                            [[NSWorkspace sharedWorkspace] openURL:[NSURL fileURLWithPath:standardizedPath]];
+                        }
                     } else {
                         NSAlert *alert = [[NSAlert alloc] init];
-                        [alert setMessageText:[NSString stringWithFormat:@"Can't open the file \"%@\"", openFilePath]];
-                        //[alert setInformativeText:@""];
-                        [alert setAlertStyle:NSWarningAlertStyle];
+                        NSString *fmt = shouldExecuteAsScript ?
+                            [JitouchLocalizations localizedString:@"Can't find the script \"%@\""] :
+                            [JitouchLocalizations localizedString:@"Can't open the file \"%@\""];
+                        [alert setMessageText:[NSString stringWithFormat:fmt, openFilePath]];
+                        [alert setAlertStyle:NSAlertStyleWarning];
                         [NSApp activateIgnoringOtherApps:YES];
-                        //[alert runModal];
-                        [alert beginSheetModalForWindow:[(JitouchAppDelegate*)[NSApp delegate] window] completionHandler:nil]; //use non-modal
+                        [alert beginSheetModalForWindow:[(JitouchAppDelegate*)[NSApp delegate] window] completionHandler:nil];
                         [alert release];
                     }
                     [pool release];

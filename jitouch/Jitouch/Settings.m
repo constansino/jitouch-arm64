@@ -70,6 +70,11 @@ static int notSynchronize;
 
 
 + (void)setKey:(NSString*)aKey withInt:(int)aValue{
+    if (!settings) {
+        settings = [[NSMutableDictionary alloc] init];
+    }
+    [settings setObject:[NSNumber numberWithInt:aValue] forKey:aKey];
+
     CFNumberRef value = CFNumberCreate(kCFAllocatorDefault, kCFNumberIntType, &aValue);
     CFPreferencesSetAppValue((CFStringRef)aKey, value, appID);
     CFRelease(value);
@@ -78,6 +83,11 @@ static int notSynchronize;
 }
 
 + (void)setKey:(NSString*)aKey withFloat:(float)aValue{
+    if (!settings) {
+        settings = [[NSMutableDictionary alloc] init];
+    }
+    [settings setObject:[NSNumber numberWithFloat:aValue] forKey:aKey];
+
     CFNumberRef value = CFNumberCreate(kCFAllocatorDefault, kCFNumberFloatType, &aValue);
     CFPreferencesSetAppValue((CFStringRef)aKey, value, appID);
     CFRelease(value);
@@ -86,6 +96,11 @@ static int notSynchronize;
 }
 
 + (void)setKey:(NSString*)aKey with:(id)aValue {
+    if (!settings) {
+        settings = [[NSMutableDictionary alloc] init];
+    }
+    [settings setObject:aValue forKey:aKey];
+
     CFPropertyListRef value = (CFPropertyListRef)aValue;
     CFPreferencesSetAppValue((CFStringRef)aKey, value, appID);
     //CFRelease(value);
