@@ -8,6 +8,7 @@
 #import "GestureTableView.h"
 #import "GesturePreviewView.h"
 #import "MAAttachedWindow.h"
+#import "JitouchLocalizations.h"
 
 @implementation GestureTableView
 
@@ -61,15 +62,12 @@
         [newAttachedWindow setDevice:device];
         //[attachedWindow setBorderColor:[borderColorWell color]];
         //[textField setTextColor:[borderColorWell color]];
-        //NSColor *color = [NSColor colorWithDeviceRed:0 green:0 blue:0 alpha:0.6];
-        [newAttachedWindow setBackgroundColor:[NSColor colorWithDeviceRed:1 green:1 blue:1 alpha:0.8]];
-        //[attachedWindow setViewMargin:[viewMarginSlider floatValue]];
-        [newAttachedWindow setBorderWidth:0];
-        //[attachedWindow setCornerRadius:[cornerRadiusSlider floatValue]];
-        //[attachedWindow setHasArrow:([hasArrowCheckbox state] == NSOnState)];
-        //[attachedWindow setDrawsRoundCornerBesideArrow:([drawRoundCornerBesideArrowCheckbox state] == NSOnState)];
-        [newAttachedWindow setArrowBaseWidth:3 * 5];
-        [newAttachedWindow setArrowHeight:2 * 5];
+        [newAttachedWindow setBackgroundColor:[MAAttachedWindow defaultWindowBackgroundColor]];
+        [newAttachedWindow setBorderColor:[MAAttachedWindow defaultWindowBorderColor]];
+        [newAttachedWindow setBorderWidth:1.0];
+        [newAttachedWindow setCornerRadius:12.0];
+        [newAttachedWindow setArrowBaseWidth:14.0];
+        [newAttachedWindow setArrowHeight:10.0];
 
 
         [[self window] addChildWindow:newAttachedWindow ordered:NSWindowAbove];
@@ -139,7 +137,7 @@
 }
 
 - (id)tableView:(NSTableView *)aTableView objectValueForTableColumn:(NSTableColumn *)aTableColumn row:(NSInteger)rowIndex {
-    return [gestures objectAtIndex:rowIndex];
+    return [JitouchLocalizations localizedGestureName:[gestures objectAtIndex:rowIndex]];
 }
 
 - (NSString*)titleOfSelectedItem {
@@ -150,6 +148,10 @@
 
 - (void)selectItemWithObjectValue:(NSString*)value {
     NSUInteger index = [gestures indexOfObject:value];
+    if (index == NSNotFound && value) {
+        NSString *canonical = [JitouchLocalizations canonicalGestureName:value];
+        index = [gestures indexOfObject:canonical];
+    }
     if (index != NSNotFound)
         [self selectRowIndexes:[NSIndexSet indexSetWithIndex:index] byExtendingSelection:NO];
 }

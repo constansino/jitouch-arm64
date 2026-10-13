@@ -28,6 +28,25 @@
 
 @implementation MAAttachedWindow
 
++ (NSColor *)defaultWindowBackgroundColor {
+    if (@available(macOS 10.14, *)) {
+        NSAppearance *appearance = [NSApp effectiveAppearance];
+        if ([appearance.name containsString:@"Dark"]) {
+            return [NSColor colorWithCalibratedWhite:0.16 alpha:0.95];
+        }
+    }
+    return [NSColor colorWithCalibratedWhite:0.98 alpha:0.95];
+}
+
++ (NSColor *)defaultWindowBorderColor {
+    if (@available(macOS 10.14, *)) {
+        NSAppearance *appearance = [NSApp effectiveAppearance];
+        if ([appearance.name containsString:@"Dark"]) {
+            return [NSColor colorWithCalibratedWhite:1.0 alpha:0.15];
+        }
+    }
+    return [NSColor colorWithCalibratedWhite:0.0 alpha:0.10];
+}
 
 #pragma mark Initializers
 

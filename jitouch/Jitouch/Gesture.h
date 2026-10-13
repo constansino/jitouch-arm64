@@ -12,6 +12,9 @@
 - (id)init;
 
 - (void)reload;
+- (void)systemWillSleep;
+- (void)systemDidWake;
+- (void)ensureEventTapActive;
 
 @end
 

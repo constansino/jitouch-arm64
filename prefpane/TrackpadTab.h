@@ -53,6 +53,7 @@
 
     NSString *openFilePath;
     NSString *openURL;
+    BOOL isScript;
 }
 
 - (IBAction)change:(id)sender;
@@ -64,6 +65,7 @@
 - (IBAction)removeCommand:(id)sender;
 - (IBAction)restoreDefaults:(id)sender;
 - (void)enUpdated;
+- (void)updateLocalization;
 - (void)willUnselect;
 
 @end

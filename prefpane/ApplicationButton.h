@@ -11,5 +11,6 @@
 
 - (void)addApplication:(NSString*)path;
 - (NSString*)pathOfSelectedItem;
+- (void)updateLocalization;
 
 @end

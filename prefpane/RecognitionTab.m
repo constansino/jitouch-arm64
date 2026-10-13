@@ -13,9 +13,78 @@
 #import "ImageAndTextCell.h"
 #import "MAAttachedWindow.h"
 #import "ApplicationButton.h"
+#import "JitouchLocalizations.h"
 
 
 @implementation RecognitionTab
+
+- (void)updateLocalization {
+    [cbTrackpad setTitle:[JitouchLocalizations localizedString:@"Enable on Trackpad"]];
+    [cbMouse setTitle:[JitouchLocalizations localizedString:@"Enable on Magic Mouse"]];
+    [addButton setTitle:[JitouchLocalizations localizedString:@"Add"]];
+    [removeButton setTitle:[JitouchLocalizations localizedString:@"Remove"]];
+    [restoreDefaultsButton setTitle:[JitouchLocalizations localizedString:@"Restore Defaults"]];
+
+    NSTableColumn *c0 = [commandOutlineView tableColumnWithIdentifier:@"Gesture"];
+    NSTableColumn *c1 = [commandOutlineView tableColumnWithIdentifier:@"Command"];
+    NSTableColumn *c2 = [commandOutlineView tableColumnWithIdentifier:@"Enable"];
+    if (c0) [[c0 headerCell] setStringValue:[JitouchLocalizations localizedString:@"Gestures"]];
+    if (c1) [[c1 headerCell] setStringValue:[JitouchLocalizations localizedString:@"Action"]];
+    if (c2) [[c2 headerCell] setStringValue:[JitouchLocalizations localizedString:@"Enable"]];
+
+    [commandOutlineView reloadData];
+    [applicationButton updateLocalization];
+
+    if (advancedSheet) {
+        [advancedSheet setTitle:[JitouchLocalizations localizedString:@"Advanced"]];
+        for (NSView *v in [[advancedSheet contentView] subviews]) {
+            if ([v isKindOfClass:[NSButton class]]) {
+                NSButton *btn = (NSButton *)v;
+                NSString *title = [btn title];
+                NSString *canonical = [JitouchLocalizations canonicalUIString:title];
+                if (!canonical) canonical = title;
+                if ([canonical isEqualToString:@"Done"]) {
+                    [btn setTitle:[JitouchLocalizations localizedString:@"Done"]];
+                }
+            }
+        }
+        if (oneDrawing) [oneDrawing setTitle:[JitouchLocalizations localizedString:@"One-finger drawing"]];
+        if (twoDrawing) [twoDrawing setTitle:[JitouchLocalizations localizedString:@"Two-finger drawing"]];
+        if (mouseButton && [mouseButton numberOfColumns] >= 3) {
+            [[mouseButton cellAtRow:0 column:0] setTitle:[JitouchLocalizations localizedString:@"Left"]];
+            [[mouseButton cellAtRow:0 column:1] setTitle:[JitouchLocalizations localizedString:@"Right"]];
+            [[mouseButton cellAtRow:0 column:2] setTitle:[JitouchLocalizations localizedString:@"Middle"]];
+        }
+    }
+
+    if (commandSheet) {
+        [commandSheet setTitle:[JitouchLocalizations localizedString:@"Gesture Settings"]];
+        for (NSView *v in [[commandSheet contentView] subviews]) {
+            if ([v isKindOfClass:[NSTextField class]]) {
+                NSTextField *tf = (NSTextField *)v;
+                NSString *str = [tf stringValue];
+                NSString *canonical = [JitouchLocalizations canonicalUIString:str];
+                if (!canonical) canonical = str;
+                if ([canonical isEqualToString:@"Application:"] ||
+                    [canonical isEqualToString:@"Gesture:"] ||
+                    [canonical isEqualToString:@"Action:"] ||
+                    [canonical isEqualToString:@"or"] ||
+                    [canonical hasPrefix:@"Or press a shortcut"]) {
+                    [tf setStringValue:[JitouchLocalizations localizedString:canonical]];
+                }
+            } else if ([v isKindOfClass:[NSButton class]] && v != commitButton) {
+                NSButton *btn = (NSButton *)v;
+                NSString *title = [btn title];
+                NSString *canonical = [JitouchLocalizations canonicalUIString:title];
+                if (!canonical) canonical = title;
+                if ([canonical isEqualToString:@"Cancel"]) {
+                    [btn setTitle:[JitouchLocalizations localizedString:@"Cancel"]];
+                }
+            }
+        }
+        [commitButton setTitle:addsCommand ? [JitouchLocalizations localizedString:@"Add"] : [JitouchLocalizations localizedString:@"Save"]];
+    }
+}
 
 - (void)enUpdated {
     if (enAll) {
@@ -149,10 +218,12 @@
                                                               inWindow:window
                                                                 onSide:0
                                                             atDistance:2.0];
-        [tmp setBackgroundColor:[NSColor colorWithDeviceRed:1 green:1 blue:1 alpha:0.8]];
-        [tmp setBorderWidth:0];
-        [tmp setArrowBaseWidth:3*5];
-        [tmp setArrowHeight:2*5];
+        [tmp setBackgroundColor:[MAAttachedWindow defaultWindowBackgroundColor]];
+        [tmp setBorderColor:[MAAttachedWindow defaultWindowBorderColor]];
+        [tmp setBorderWidth:1.0];
+        [tmp setCornerRadius:12.0];
+        [tmp setArrowBaseWidth:14.0];
+        [tmp setArrowHeight:10.0];
 
 
         [window addChildWindow:tmp ordered:NSWindowAbove];
@@ -210,7 +281,11 @@
 - (id)outlineView:(NSOutlineView *)outlineView objectValueForTableColumn:(NSTableColumn *)tableColumn byItem:(id)item {
     if ([outlineView levelForItem:item] == 0) {
         if ([[tableColumn identifier] isEqualToString:@"Gesture"]) {
-            return [item objectForKey:@"Application"];
+            NSString *app = [item objectForKey:@"Application"];
+            if ([app isEqualToString:@"All Applications"]) {
+                return [JitouchLocalizations localizedString:@"All Applications"];
+            }
+            return app;
         } else if ([[tableColumn identifier] isEqualToString:@"Enable"]) {
             BOOL foundEnable=NO, foundDisable=NO;
             for (NSDictionary *command in [item objectForKey:@"Gestures"]) {
@@ -231,9 +306,13 @@
         }
     } else {
         if ([[tableColumn identifier] isEqualToString:@"Gesture"]) {
-            return [item objectForKey:@"Gesture"];
+            return [JitouchLocalizations localizedGestureName:[item objectForKey:@"Gesture"]];
         } else if ([[tableColumn identifier] isEqualToString:@"Command"]) {
-            return [item objectForKey:@"Command"];
+            if ([[item objectForKey:@"IsAction"] boolValue]) {
+                return [JitouchLocalizations localizedActionName:[item objectForKey:@"Command"]];
+            } else {
+                return [item objectForKey:@"Command"];
+            }
         } else if ([[tableColumn identifier] isEqualToString:@"Enable"]) {
             return [item objectForKey:@"Enable"];
         }
@@ -387,6 +466,7 @@
                                            @"Launch Browser",
                                              @"Launch Finder",
                                            @"Open File...",
+                                           @"Run Script...",
                                            @"Open Website...",
                                            nil];
         if (![[applicationButton titleOfSelectedItem] isEqualToString:@"Safari"]) {
@@ -395,7 +475,11 @@
 
         if (openFilePath) {
             NSString *fileName = [openFilePath lastPathComponent];
-            [builtinCommands insertObject:[NSString stringWithFormat:@"Open \"%@\"", fileName] atIndex:[builtinCommands count]];
+            if (isScript) {
+                [builtinCommands insertObject:[NSString stringWithFormat:@"Run \"%@\"", fileName] atIndex:[builtinCommands count]];
+            } else {
+                [builtinCommands insertObject:[NSString stringWithFormat:@"Open \"%@\"", fileName] atIndex:[builtinCommands count]];
+            }
         }
         if (openURL) {
             [builtinCommands insertObject:[NSString stringWithFormat:@"Open \"%@\"", openURL] atIndex:[builtinCommands count]];
@@ -404,8 +488,11 @@
         for (NSString *element in builtinCommands) {
             if ([element isEqualToString:@"---"])
                 [[actionButton menu] addItem:[NSMenuItem separatorItem]];
-            else
-                [actionButton addItemWithTitle:element];
+            else {
+                NSString *localizedTitle = [JitouchLocalizations localizedActionName:element];
+                [actionButton addItemWithTitle:localizedTitle];
+                [[actionButton lastItem] setRepresentedObject:element];
+            }
         }
 
         [shortcutTextField setEnabled:YES];
@@ -419,7 +506,10 @@
     if (gesture == nil || saveTitle == nil || [saveTitle isEqualToString:@""]) {
         [actionButton selectItemWithTitle:@"-"];
     } else {
-        NSInteger index = [actionButton indexOfItemWithTitle:saveTitle];
+        NSString *localizedTarget = [JitouchLocalizations localizedActionName:saveTitle];
+        NSInteger index = [actionButton indexOfItemWithTitle:localizedTarget];
+        if (index == -1)
+            index = [actionButton indexOfItemWithTitle:saveTitle];
         if (index == -1)
             [actionButton selectItemWithTitle:@"-"];
         else
@@ -473,8 +563,9 @@
     window = [mainView window];
     if (eventKeyboard) CGEventTapEnable(eventKeyboard, true);
 
-    openFilePath = nil;
-    openURL = nil;
+    if (openFilePath) { [openFilePath release]; openFilePath = nil; }
+    if (openURL) { [openURL release]; openURL = nil; }
+    isScript = NO;
     if (addsCommand) {
 
         if ([commandOutlineView selectedRow] != -1) {
@@ -504,16 +595,34 @@
         [self loadGestureTableView];
 
         if ([[oldItem objectForKey:@"IsAction"] boolValue] && [oldItem objectForKey:@"OpenFilePath"]) {
-            openFilePath = [oldItem objectForKey:@"OpenFilePath"];
+            openFilePath = [[oldItem objectForKey:@"OpenFilePath"] copy];
+            if ([[oldItem objectForKey:@"IsScript"] boolValue]) {
+                isScript = YES;
+            } else {
+                NSString *oldCmd = [oldItem objectForKey:@"Command"];
+                if ([oldCmd hasPrefix:@"Run "] || [JitouchLocalizations isScriptPath:openFilePath]) {
+                    isScript = YES;
+                } else {
+                    isScript = NO;
+                }
+            }
         }
         if ([[oldItem objectForKey:@"IsAction"] boolValue] && [oldItem objectForKey:@"OpenURL"]) {
-            openURL = [oldItem objectForKey:@"OpenURL"];
+            openURL = [[oldItem objectForKey:@"OpenURL"] copy];
         }
 
         [self loadActionButton];
 
         if ([[oldItem objectForKey:@"IsAction"] boolValue]) {
-            [actionButton selectItemWithTitle:[oldItem objectForKey:@"Command"]];
+            NSString *oldCmd = [oldItem objectForKey:@"Command"];
+            NSString *localizedCmd = [JitouchLocalizations localizedActionName:oldCmd];
+            NSInteger idx = [actionButton indexOfItemWithTitle:localizedCmd];
+            if (idx == -1) idx = [actionButton indexOfItemWithTitle:oldCmd];
+            if (idx != -1) {
+                [actionButton selectItemAtIndex:idx];
+            } else {
+                [actionButton selectItemWithTitle:@"-"];
+            }
             [shortcutTextField setStringValue:@""];
         } else {
             [actionButton setTitle:@""];
@@ -544,13 +653,15 @@
 
 - (IBAction)okUrlWindow:(id)sender {
     [NSApp endSheet:urlWindow];
-    openFilePath = nil;
-    openURL = [urlWindowUrl stringValue];
-    openURL = [openURL stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-    if (![[NSURL URLWithString:openURL] scheme]) {
-        openURL = [NSString stringWithFormat:@"http://%@", openURL];
+    if (openFilePath) { [openFilePath release]; openFilePath = nil; }
+    isScript = NO;
+    if (openURL) [openURL release];
+    NSString *rawUrl = [urlWindowUrl stringValue];
+    rawUrl = [rawUrl stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    if (![[NSURL URLWithString:rawUrl] scheme]) {
+        rawUrl = [NSString stringWithFormat:@"http://%@", rawUrl];
     }
-    [openURL retain];
+    openURL = [rawUrl copy];
     [self loadActionButton];
     [actionButton selectItemWithTitle:[NSString stringWithFormat:@"Open \"%@\"", openURL]];
 }
@@ -565,7 +676,9 @@
     [gestureTableView hidePreview];
     CGEventTapEnable(eventKeyboard, false);
     [NSApp endSheet:commandSheet];
-
+    if (openFilePath) { [openFilePath release]; openFilePath = nil; }
+    if (openURL) { [openURL release]; openURL = nil; }
+    isScript = NO;
 }
 
 
@@ -582,18 +695,26 @@
 
     if ([[shortcutTextField stringValue] isEqualToString:@""]) {
         //action
+        NSString *cmdTitle = [actionButton titleOfSelectedItem];
+        NSString *canonicalCmd = [[actionButton selectedItem] representedObject];
+        if (!canonicalCmd) {
+            canonicalCmd = [JitouchLocalizations canonicalActionName:cmdTitle];
+        }
         newCommand = [[NSMutableDictionary alloc] initWithObjectsAndKeys:
                       newGesture, @"Gesture",
-                      [actionButton titleOfSelectedItem], @"Command",
+                      canonicalCmd, @"Command",
                       [NSNumber numberWithBool:YES], @"IsAction",
                       [NSNumber numberWithUnsignedInteger:0], @"ModifierFlags",
                       [NSNumber numberWithUnsignedShort:0], @"KeyCode",
                       [NSNumber numberWithInt:NSControlStateValueOn], @"Enable",
                       nil];
-        if (openFilePath) {
+        if (openFilePath && ([canonicalCmd hasPrefix:@"Open \""] || [canonicalCmd hasPrefix:@"Run \""])) {
             [newCommand setObject:openFilePath forKey:@"OpenFilePath"];
+            if (isScript) {
+                [newCommand setObject:[NSNumber numberWithBool:YES] forKey:@"IsScript"];
+            }
         }
-        if (openURL) {
+        if (openURL && [canonicalCmd hasPrefix:@"Open \""]) {
             [newCommand setObject:openURL forKey:@"OpenURL"];
         }
     } else {
@@ -706,20 +827,66 @@
         //[commitButton becomeFirstResponder];
 
 
-        if ([[actionButton titleOfSelectedItem] isEqualToString:@"Open File..."]) {
+        NSString *canonicalAction = [[actionButton selectedItem] representedObject];
+        if (!canonicalAction) {
+            canonicalAction = [JitouchLocalizations canonicalActionName:[actionButton titleOfSelectedItem]];
+        }
+
+        if ([canonicalAction isEqualToString:@"Run Script..."]) {
             NSOpenPanel *oPanel = [NSOpenPanel openPanel];
-            [oPanel setCanChooseDirectories:YES];
+            [oPanel setCanChooseDirectories:NO];
+            [oPanel setCanChooseFiles:YES];
+            [oPanel setAllowsMultipleSelection:NO];
+            [oPanel setAllowedFileTypes:@[@"sh", @"command", @"zsh", @"bash", @"scpt", @"scptd", @"applescript", @"py", @"rb", @"pl", @"js"]];
+            [oPanel setAllowsOtherFileTypes:YES];
+            [oPanel setMessage:[JitouchLocalizations localizedString:@"Select a script to run when gesture is triggered:"]];
+            [oPanel setPrompt:[JitouchLocalizations localizedString:@"Choose Script"]];
             NSModalResponse result = [oPanel runModal];
 
             if (result == NSModalResponseOK) {
-                openFilePath = [[[oPanel URL] path] copy]; //TODO: mem leak
-                openURL = nil;
+                if (openFilePath) [openFilePath release];
+                openFilePath = [[[oPanel URL] path] copy];
+                if (openURL) { [openURL release]; openURL = nil; }
+                isScript = YES;
                 [self loadActionButton];
-                [actionButton selectItemWithTitle:[NSString stringWithFormat:@"Open \"%@\"", [openFilePath lastPathComponent]]];
+                NSString *actionName = [NSString stringWithFormat:@"Run \"%@\"", [openFilePath lastPathComponent]];
+                NSString *localizedAction = [JitouchLocalizations localizedActionName:actionName];
+                NSInteger idx = [actionButton indexOfItemWithTitle:localizedAction];
+                if (idx == -1) idx = [actionButton indexOfItemWithTitle:actionName];
+                if (idx != -1) {
+                    [actionButton selectItemAtIndex:idx];
+                } else {
+                    [actionButton selectItemWithTitle:localizedAction];
+                }
             } else {
                 [actionButton selectItemWithTitle:@"-"];
             }
-        } else if ([[actionButton titleOfSelectedItem] isEqualToString:@"Open Website..."]) {
+        } else if ([canonicalAction isEqualToString:@"Open File..."]) {
+            NSOpenPanel *oPanel = [NSOpenPanel openPanel];
+            [oPanel setCanChooseDirectories:YES];
+            [oPanel setCanChooseFiles:YES];
+            [oPanel setAllowsMultipleSelection:NO];
+            NSModalResponse result = [oPanel runModal];
+
+            if (result == NSModalResponseOK) {
+                if (openFilePath) [openFilePath release];
+                openFilePath = [[[oPanel URL] path] copy];
+                if (openURL) { [openURL release]; openURL = nil; }
+                isScript = NO;
+                [self loadActionButton];
+                NSString *actionName = [NSString stringWithFormat:@"Open \"%@\"", [openFilePath lastPathComponent]];
+                NSString *localizedAction = [JitouchLocalizations localizedActionName:actionName];
+                NSInteger idx = [actionButton indexOfItemWithTitle:localizedAction];
+                if (idx == -1) idx = [actionButton indexOfItemWithTitle:actionName];
+                if (idx != -1) {
+                    [actionButton selectItemAtIndex:idx];
+                } else {
+                    [actionButton selectItemWithTitle:localizedAction];
+                }
+            } else {
+                [actionButton selectItemWithTitle:@"-"];
+            }
+        } else if ([canonicalAction isEqualToString:@"Open Website..."]) {
             if (openURL)
                 [urlWindowUrl setStringValue:openURL];
             else
@@ -835,6 +1002,8 @@
 }
 
 - (void)dealloc{;
+    if (openFilePath) [openFilePath release];
+    if (openURL) [openURL release];
     [allGestures release];
     [iconDict release];
     [super dealloc];
